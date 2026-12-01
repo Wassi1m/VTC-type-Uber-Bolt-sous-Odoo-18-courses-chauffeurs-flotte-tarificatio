@@ -1,18 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ============ Chauffeurs ============ -->
     <record id="demo_driver_1" model="vtc.driver">
         <field name="name">Ahmed Ben Ali</field>
         <field name="phone">+216 20 111 222</field>
+        <field name="cin">08451236</field>
         <field name="license_number">TN-458921</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(years=3)).strftime('%Y-%m-%d')"/>
+        <field name="zone_id" ref="zone_lac"/>
         <field name="state">online</field>
     </record>
     <record id="demo_driver_2" model="vtc.driver">
         <field name="name">Sami Trabelsi</field>
         <field name="phone">+216 22 333 444</field>
+        <field name="cin">09874512</field>
         <field name="license_number">TN-778812</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(years=2)).strftime('%Y-%m-%d')"/>
+        <field name="zone_id" ref="zone_marsa"/>
         <field name="state">online</field>
     </record>
+    <record id="demo_driver_3" model="vtc.driver">
+        <field name="name">Ines Ferchichi</field>
+        <field name="phone">+216 50 222 333</field>
+        <field name="cin">07123456</field>
+        <field name="license_number">TN-913407</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(years=4)).strftime('%Y-%m-%d')"/>
+        <field name="zone_id" ref="zone_ariana"/>
+        <field name="commission_rate">18</field>
+        <field name="state">busy</field>
+    </record>
+    <record id="demo_driver_4" model="vtc.driver">
+        <field name="name">Mohamed Jlassi</field>
+        <field name="phone">+216 98 444 555</field>
+        <field name="cin">06987412</field>
+        <field name="license_number">TN-552210</field>
+        <field name="license_expiry" eval="(DateTime.today() + relativedelta(years=1)).strftime('%Y-%m-%d')"/>
+        <field name="zone_id" ref="zone_tunis_centre"/>
+        <field name="state">busy</field>
+    </record>
+    <record id="demo_driver_5" model="vtc.driver">
+        <field name="name">Karim Bouazizi</field>
+        <field name="phone">+216 24 555 666</field>
+        <field name="cin">05321478</field>
+        <field name="license_number">TN-330981</field>
+        <field name="license_expiry" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="zone_id" ref="zone_ben_arous"/>
+        <field name="state">offline</field>
+    </record>
 
+    <!-- ============ Véhicules ============ -->
     <record id="demo_vehicle_1" model="vtc.vehicle">
         <field name="plate">123 TU 4567</field>
         <field name="brand">Kia</field>
@@ -21,6 +57,8 @@
         <field name="color">Blanc</field>
         <field name="category_id" ref="cat_eco"/>
         <field name="driver_id" ref="demo_driver_1"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=8)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() + relativedelta(months=5)).strftime('%Y-%m-%d')"/>
     </record>
     <record id="demo_vehicle_2" model="vtc.vehicle">
         <field name="plate">210 TU 8899</field>
@@ -30,36 +68,340 @@
         <field name="color">Noir</field>
         <field name="category_id" ref="cat_comfort"/>
         <field name="driver_id" ref="demo_driver_2"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=10)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() + relativedelta(months=11)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_vehicle_3" model="vtc.vehicle">
+        <field name="plate">187 TU 3321</field>
+        <field name="brand">Hyundai</field>
+        <field name="model">i20</field>
+        <field name="year">2021</field>
+        <field name="color">Gris</field>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_3"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=6)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_vehicle_4" model="vtc.vehicle">
+        <field name="plate">195 TU 1204</field>
+        <field name="brand">Peugeot</field>
+        <field name="model">301</field>
+        <field name="year">2020</field>
+        <field name="color">Argent</field>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="driver_id" ref="demo_driver_4"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=4)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() + relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="state">on_ride</field>
+    </record>
+    <record id="demo_vehicle_5" model="vtc.vehicle">
+        <field name="plate">201 TU 7788</field>
+        <field name="brand">Mercedes-Benz</field>
+        <field name="model">Vito</field>
+        <field name="year">2022</field>
+        <field name="color">Noir</field>
+        <field name="category_id" ref="cat_van"/>
+        <field name="driver_id" ref="demo_driver_5"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=9)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() + relativedelta(months=7)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_vehicle_6" model="vtc.vehicle">
+        <field name="plate">140 TU 5566</field>
+        <field name="brand">Dacia</field>
+        <field name="model">Logan</field>
+        <field name="year">2019</field>
+        <field name="color">Blanc</field>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_1"/>
+        <field name="insurance_expiry" eval="(DateTime.today() + relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="inspection_expiry" eval="(DateTime.today() - relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="state">maintenance</field>
     </record>
 
+    <!-- ============ Clients ============ -->
     <record id="demo_client_1" model="vtc.client">
         <field name="name">Lina Mansour</field>
         <field name="phone">+216 55 000 111</field>
-        <field name="email">lina@example.com</field>
+        <field name="email">lina.mansour@example.com</field>
+        <field name="favorite_address">Rue du Lac Biwa, Les Berges du Lac</field>
     </record>
     <record id="demo_client_2" model="vtc.client">
         <field name="name">Youssef Gharbi</field>
         <field name="phone">+216 98 765 432</field>
+        <field name="favorite_address">La Marsa Plage</field>
+    </record>
+    <record id="demo_client_3" model="vtc.client">
+        <field name="name">Amira Ben Salah</field>
+        <field name="phone">+216 52 410 870</field>
+        <field name="email">amira.bs@example.com</field>
+        <field name="favorite_address">Cité Ennasr 2, Ariana</field>
+    </record>
+    <record id="demo_client_4" model="vtc.client">
+        <field name="name">Hédi Chaabane</field>
+        <field name="phone">+216 21 654 980</field>
+        <field name="favorite_address">Avenue Habib Bourguiba, Tunis</field>
+    </record>
+    <record id="demo_client_5" model="vtc.client">
+        <field name="name">Rania Khelifi</field>
+        <field name="phone">+216 29 318 004</field>
+        <field name="email">rania.k@example.com</field>
+    </record>
+    <record id="demo_client_6" model="vtc.client">
+        <field name="name">Mehdi Zouari</field>
+        <field name="phone">+216 93 002 761</field>
     </record>
 
+    <!-- ============ Courses terminées (7 derniers jours) ============ -->
     <record id="demo_ride_1" model="vtc.ride">
         <field name="client_id" ref="demo_client_1"/>
         <field name="category_id" ref="cat_eco"/>
         <field name="driver_id" ref="demo_driver_1"/>
         <field name="vehicle_id" ref="demo_vehicle_1"/>
-        <field name="pickup">Lac 2, Tunis</field>
+        <field name="pickup">Les Berges du Lac 2, Tunis</field>
         <field name="destination">Aéroport Tunis-Carthage</field>
+        <field name="zone_id" ref="zone_lac"/>
+        <field name="dropoff_zone_id" ref="zone_aeroport"/>
         <field name="distance_km">9.5</field>
         <field name="duration_min">18</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=6)).replace(hour=7, minute=45, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="payment_method">card</field>
         <field name="state">done</field>
         <field name="rating">5</field>
+        <field name="feedback">Chauffeur ponctuel et très aimable.</field>
     </record>
     <record id="demo_ride_2" model="vtc.ride">
         <field name="client_id" ref="demo_client_2"/>
         <field name="category_id" ref="cat_comfort"/>
-        <field name="pickup">La Marsa</field>
-        <field name="destination">Centre-ville Tunis</field>
+        <field name="driver_id" ref="demo_driver_2"/>
+        <field name="vehicle_id" ref="demo_vehicle_2"/>
+        <field name="pickup">La Marsa Plage</field>
+        <field name="destination">Avenue Habib Bourguiba, Tunis</field>
+        <field name="zone_id" ref="zone_marsa"/>
+        <field name="dropoff_zone_id" ref="zone_tunis_centre"/>
         <field name="distance_km">18</field>
         <field name="duration_min">30</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=6)).replace(hour=12, minute=10, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">4</field>
+    </record>
+    <record id="demo_ride_3" model="vtc.ride">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_1"/>
+        <field name="vehicle_id" ref="demo_vehicle_1"/>
+        <field name="pickup">Aéroport Tunis-Carthage</field>
+        <field name="destination">Cité Ennasr 2, Ariana</field>
+        <field name="zone_id" ref="zone_aeroport"/>
+        <field name="dropoff_zone_id" ref="zone_ariana"/>
+        <field name="distance_km">11</field>
+        <field name="duration_min">20</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=5)).replace(hour=9, minute=30, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="payment_method">wallet</field>
+        <field name="state">done</field>
+        <field name="rating">5</field>
+    </record>
+    <record id="demo_ride_4" model="vtc.ride">
+        <field name="client_id" ref="demo_client_4"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="driver_id" ref="demo_driver_4"/>
+        <field name="vehicle_id" ref="demo_vehicle_4"/>
+        <field name="pickup">Avenue Habib Bourguiba, Tunis</field>
+        <field name="destination">Carthage Byrsa</field>
+        <field name="zone_id" ref="zone_tunis_centre"/>
+        <field name="dropoff_zone_id" ref="zone_carthage"/>
+        <field name="distance_km">16</field>
+        <field name="duration_min">28</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=5)).replace(hour=21, minute=15, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">4</field>
+    </record>
+    <record id="demo_ride_5" model="vtc.ride">
+        <field name="client_id" ref="demo_client_5"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_3"/>
+        <field name="vehicle_id" ref="demo_vehicle_3"/>
+        <field name="pickup">Ariana Ville</field>
+        <field name="destination">El Menzah 6</field>
+        <field name="zone_id" ref="zone_ariana"/>
+        <field name="dropoff_zone_id" ref="zone_menzah"/>
+        <field name="distance_km">5.2</field>
+        <field name="duration_min">12</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=4)).replace(hour=8, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">5</field>
+    </record>
+    <record id="demo_ride_6" model="vtc.ride">
+        <field name="client_id" ref="demo_client_6"/>
+        <field name="category_id" ref="cat_van"/>
+        <field name="driver_id" ref="demo_driver_5"/>
+        <field name="vehicle_id" ref="demo_vehicle_5"/>
+        <field name="passenger_count">5</field>
+        <field name="pickup">Ben Arous, Route de Mornag</field>
+        <field name="destination">Aéroport Tunis-Carthage</field>
+        <field name="zone_id" ref="zone_ben_arous"/>
+        <field name="dropoff_zone_id" ref="zone_aeroport"/>
+        <field name="distance_km">14</field>
+        <field name="duration_min">22</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=4)).replace(hour=15, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">3</field>
+    </record>
+    <record id="demo_ride_7" model="vtc.ride">
+        <field name="client_id" ref="demo_client_1"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_1"/>
+        <field name="vehicle_id" ref="demo_vehicle_1"/>
+        <field name="pickup">Les Berges du Lac 1</field>
+        <field name="destination">La Marsa Corniche</field>
+        <field name="zone_id" ref="zone_lac"/>
+        <field name="dropoff_zone_id" ref="zone_marsa"/>
+        <field name="distance_km">12</field>
+        <field name="duration_min">19</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=3)).replace(hour=18, minute=30, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="payment_method">card</field>
+        <field name="state">done</field>
+        <field name="rating">4</field>
+    </record>
+    <record id="demo_ride_8" model="vtc.ride">
+        <field name="client_id" ref="demo_client_2"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="driver_id" ref="demo_driver_2"/>
+        <field name="vehicle_id" ref="demo_vehicle_2"/>
+        <field name="pickup">Avenue Habib Bourguiba, Tunis</field>
+        <field name="destination">La Marsa Plage</field>
+        <field name="zone_id" ref="zone_tunis_centre"/>
+        <field name="dropoff_zone_id" ref="zone_marsa"/>
+        <field name="distance_km">19</field>
+        <field name="duration_min">35</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=3)).replace(hour=22, minute=40, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">5</field>
+    </record>
+    <record id="demo_ride_9" model="vtc.ride">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_3"/>
+        <field name="vehicle_id" ref="demo_vehicle_3"/>
+        <field name="pickup">Cité Ennasr 2, Ariana</field>
+        <field name="destination">Les Berges du Lac 2</field>
+        <field name="zone_id" ref="zone_ariana"/>
+        <field name="dropoff_zone_id" ref="zone_lac"/>
+        <field name="distance_km">9</field>
+        <field name="duration_min">17</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=2)).replace(hour=7, minute=20, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="payment_method">wallet</field>
+        <field name="state">done</field>
+        <field name="rating">4</field>
+    </record>
+    <record id="demo_ride_10" model="vtc.ride">
+        <field name="client_id" ref="demo_client_4"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="driver_id" ref="demo_driver_4"/>
+        <field name="vehicle_id" ref="demo_vehicle_4"/>
+        <field name="pickup">Carthage Byrsa</field>
+        <field name="destination">Avenue Habib Bourguiba, Tunis</field>
+        <field name="zone_id" ref="zone_carthage"/>
+        <field name="dropoff_zone_id" ref="zone_tunis_centre"/>
+        <field name="distance_km">15</field>
+        <field name="duration_min">26</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=2)).replace(hour=13, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">5</field>
+    </record>
+    <record id="demo_ride_11" model="vtc.ride">
+        <field name="client_id" ref="demo_client_5"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_1"/>
+        <field name="vehicle_id" ref="demo_vehicle_1"/>
+        <field name="pickup">El Menzah 6</field>
+        <field name="destination">La Manouba, Campus universitaire</field>
+        <field name="zone_id" ref="zone_menzah"/>
+        <field name="dropoff_zone_id" ref="zone_manouba"/>
+        <field name="distance_km">13</field>
+        <field name="duration_min">24</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=1)).replace(hour=10, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">done</field>
+        <field name="rating">4</field>
+    </record>
+
+    <!-- ============ Course annulée ============ -->
+    <record id="demo_ride_12" model="vtc.ride">
+        <field name="client_id" ref="demo_client_6"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="pickup">Ben Arous Centre</field>
+        <field name="destination">Tunis Marine</field>
+        <field name="zone_id" ref="zone_ben_arous"/>
+        <field name="distance_km">8</field>
+        <field name="duration_min">16</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(days=1)).replace(hour=11, minute=30, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="cancel_reason">Client injoignable</field>
+        <field name="state">cancelled</field>
+    </record>
+
+    <!-- ============ Courses en cours ============ -->
+    <record id="demo_ride_13" model="vtc.ride">
+        <field name="client_id" ref="demo_client_1"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="driver_id" ref="demo_driver_4"/>
+        <field name="vehicle_id" ref="demo_vehicle_4"/>
+        <field name="pickup">Les Berges du Lac 2, Tunis</field>
+        <field name="destination">Avenue Mohamed V, Tunis</field>
+        <field name="zone_id" ref="zone_lac"/>
+        <field name="dropoff_zone_id" ref="zone_tunis_centre"/>
+        <field name="distance_km">7.5</field>
+        <field name="duration_min">15</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(minutes=25)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="start_date" eval="(DateTime.now() - timedelta(minutes=12)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">in_progress</field>
+    </record>
+    <record id="demo_ride_14" model="vtc.ride">
+        <field name="client_id" ref="demo_client_2"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="driver_id" ref="demo_driver_3"/>
+        <field name="vehicle_id" ref="demo_vehicle_3"/>
+        <field name="pickup">La Marsa, Saf Saf</field>
+        <field name="destination">Carthage Hannibal</field>
+        <field name="zone_id" ref="zone_marsa"/>
+        <field name="dropoff_zone_id" ref="zone_carthage"/>
+        <field name="distance_km">4.5</field>
+        <field name="duration_min">10</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(minutes=8)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="state">accepted</field>
+    </record>
+
+    <!-- ============ Courses en attente d'affectation ============ -->
+    <record id="demo_ride_15" model="vtc.ride">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="pickup">Ariana, Avenue de l'Indépendance</field>
+        <field name="destination">Les Berges du Lac 1</field>
+        <field name="zone_id" ref="zone_ariana"/>
+        <field name="dropoff_zone_id" ref="zone_lac"/>
+        <field name="distance_km">10</field>
+        <field name="duration_min">18</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(minutes=4)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_ride_16" model="vtc.ride">
+        <field name="client_id" ref="demo_client_4"/>
+        <field name="category_id" ref="cat_van"/>
+        <field name="passenger_count">6</field>
+        <field name="pickup">Carthage Byrsa</field>
+        <field name="destination">Aéroport Tunis-Carthage</field>
+        <field name="zone_id" ref="zone_carthage"/>
+        <field name="dropoff_zone_id" ref="zone_aeroport"/>
+        <field name="distance_km">9</field>
+        <field name="duration_min">15</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(minutes=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_ride_17" model="vtc.ride">
+        <field name="client_id" ref="demo_client_5"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="pickup">El Menzah 6</field>
+        <field name="destination">Les Berges du Lac 2</field>
+        <field name="zone_id" ref="zone_menzah"/>
+        <field name="dropoff_zone_id" ref="zone_lac"/>
+        <field name="distance_km">8</field>
+        <field name="duration_min">14</field>
+        <field name="request_date" eval="(DateTime.now() - timedelta(minutes=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
     </record>
 </odoo>

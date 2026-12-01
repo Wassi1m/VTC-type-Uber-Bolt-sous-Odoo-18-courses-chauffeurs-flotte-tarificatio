@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="vtc_driver_tree" model="ir.ui.view">
-        <field name="name">vtc.driver.tree</field>
+        <field name="name">vtc.driver.list</field>
         <field name="model">vtc.driver</field>
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
                 <field name="phone"/>
+                <field name="zone_id"/>
+                <field name="license_expiry" optional="hide"/>
                 <field name="ride_count"/>
                 <field name="rating"/>
-                <field name="total_revenue"/>
-                <field name="driver_earnings"/>
+                <field name="total_revenue" sum="Total"/>
+                <field name="driver_earnings" sum="Total"/>
                 <field name="state" widget="badge" decoration-success="state == 'online'"
-                       decoration-danger="state == 'suspended'"/>
+                       decoration-info="state == 'busy'" decoration-danger="state == 'suspended'"/>
             </list>
         </field>
     </record>
@@ -24,40 +26,70 @@
             <form>
                 <header>
                     <button name="action_go_online" type="object" string="Mettre en ligne"
-                            class="btn-primary" invisible="state == 'online'"/>
+                            class="btn-primary" invisible="state != 'offline'"/>
                     <button name="action_go_offline" type="object" string="Mettre hors ligne"
                             invisible="state != 'online'"/>
-                    <field name="state" widget="statusbar"/>
+                    <button name="action_suspend" type="object" string="Suspendre"
+                            groups="vtc_management.group_vtc_manager"
+                            invisible="state in ('suspended', 'busy')"
+                            confirm="Suspendre ce chauffeur ? Il ne pourra plus recevoir de courses."/>
+                    <button name="action_reactivate" type="object" string="Réactiver"
+                            groups="vtc_management.group_vtc_manager" invisible="state != 'suspended'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="offline,online,busy"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
+                            <field name="ride_count" widget="statinfo" string="Courses"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-star" disabled="1">
+                            <field name="rating" widget="statinfo" string="Note"/>
+                        </button>
+                    </div>
+                    <field name="license_valid" invisible="1"/>
+                    <widget name="web_ribbon" title="Permis expiré" bg_color="text-bg-danger"
+                            invisible="license_valid"/>
                     <field name="image" widget="image" class="oe_avatar"/>
-                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Nom du chauffeur"/></h1></div>
                     <group>
-                        <group>
-                            <field name="phone"/>
-                            <field name="email"/>
+                        <group string="Coordonnées">
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="cin"/>
+                            <field name="zone_id"/>
+                        </group>
+                        <group string="Permis de conduire">
                             <field name="license_number"/>
                             <field name="license_expiry"/>
                         </group>
-                        <group>
-                            <field name="commission_rate"/>
-                            <field name="ride_count"/>
-                            <field name="rating"/>
+                        <group string="Performance">
                             <field name="total_revenue"/>
                             <field name="driver_earnings"/>
                         </group>
+                        <group string="Contrat" groups="vtc_management.group_vtc_manager">
+                            <field name="commission_rate"/>
+                        </group>
                     </group>
                     <notebook>
-                        <page string="Véhicules">
-                            <field name="vehicle_ids"/>
+                        <page string="Véhicules" name="vehicles">
+                            <field name="vehicle_ids">
+                                <list>
+                                    <field name="plate"/>
+                                    <field name="brand"/>
+                                    <field name="model"/>
+                                    <field name="category_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
                         </page>
-                        <page string="Courses">
+                        <page string="Courses" name="rides">
                             <field name="ride_ids" readonly="1">
                                 <list>
                                     <field name="name"/>
                                     <field name="client_id"/>
                                     <field name="request_date"/>
                                     <field name="price" sum="Total"/>
+                                    <field name="driver_amount" sum="Total"/>
                                     <field name="rating"/>
                                     <field name="state" widget="badge"/>
                                 </list>
@@ -70,6 +102,32 @@
         </field>
     </record>
 
+    <record id="vtc_driver_kanban" model="ir.ui.view">
+        <field name="name">vtc.driver.kanban</field>
+        <field name="model">vtc.driver</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image" widget="image" class="o_kanban_image_fill w-100"
+                                   options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="zone_id" class="text-muted"/>
+                            <div>Note : <field name="rating"/> / 5 — <field name="ride_count"/> courses</div>
+                            <field name="state" widget="badge" class="mt-1"
+                                   decoration-success="state == 'online'" decoration-info="state == 'busy'"
+                                   decoration-danger="state == 'suspended'"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="vtc_driver_search" model="ir.ui.view">
         <field name="name">vtc.driver.search</field>
         <field name="model">vtc.driver</field>
@@ -77,7 +135,14 @@
             <search>
                 <field name="name"/>
                 <field name="phone"/>
+                <field name="cin"/>
                 <filter name="online" string="En ligne" domain="[('state','=','online')]"/>
+                <filter name="busy" string="En course" domain="[('state','=','busy')]"/>
+                <filter name="suspended" string="Suspendus" domain="[('state','=','suspended')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="g_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
+                    <filter name="g_state" string="Statut" context="{'group_by': 'state'}"/>
+                </group>
             </search>
         </field>
     </record>
@@ -85,6 +150,6 @@
     <record id="action_vtc_driver" model="ir.actions.act_window">
         <field name="name">Chauffeurs</field>
         <field name="res_model">vtc.driver</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
     </record>
 </odoo>

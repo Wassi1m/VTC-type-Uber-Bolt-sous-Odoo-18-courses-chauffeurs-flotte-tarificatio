@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; nodesep=0.7; ranksep=1.0; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eaf2f8", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#2c3e50"];
+  init [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+  fin [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  off [label="Hors ligne"]; on [label="En ligne", fillcolor="#d5f5e3"]; busy [label="En course", fillcolor="#fdebd0"];
+  susp [label="Suspendu", fillcolor="#fadbd8"];
+  init -> off [label="création"];
+  off -> on [label="mettre en ligne [permis valide,\nvéhicule disponible]"];
+  on -> off [label="mettre hors ligne"];
+  on -> busy [label="course acceptée"];
+  busy -> on [label="course terminée\nou annulée"];
+  off -> susp [label="suspendre (admin)"]; on -> susp [label="suspendre (admin)"];
+  susp -> off [label="réactiver (admin)"];
+  off -> fin [label="archiver"];
+}

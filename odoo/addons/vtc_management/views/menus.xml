@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_vtc_root" name="VTC" sequence="10" web_icon="base,static/description/icon.png"/>
+    <menuitem id="menu_vtc_root" name="VTC" sequence="10"
+              web_icon="vtc_management,static/description/icon.png"
+              groups="vtc_management.group_vtc_operator"/>
+
+    <menuitem id="menu_vtc_dashboard" name="Tableau de bord" parent="menu_vtc_root"
+              action="action_vtc_dashboard" sequence="0"/>
 
     <menuitem id="menu_vtc_rides" name="Courses" parent="menu_vtc_root" action="action_vtc_ride" sequence="1"/>
 
@@ -12,7 +17,9 @@
 
     <menuitem id="menu_vtc_reporting" name="Rapports" parent="menu_vtc_root" action="action_vtc_ride_report" sequence="4"/>
 
-    <menuitem id="menu_vtc_config" name="Configuration" parent="menu_vtc_root" sequence="99"/>
+    <menuitem id="menu_vtc_config" name="Configuration" parent="menu_vtc_root" sequence="99"
+              groups="vtc_management.group_vtc_manager"/>
     <menuitem id="menu_vtc_categories" name="Catégories &amp; tarifs" parent="menu_vtc_config"
               action="action_vtc_category" sequence="1"/>
+    <menuitem id="menu_vtc_zones" name="Zones" parent="menu_vtc_config" action="action_vtc_zone" sequence="2"/>
 </odoo>

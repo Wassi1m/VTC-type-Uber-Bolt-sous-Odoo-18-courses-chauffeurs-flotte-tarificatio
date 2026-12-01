@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vtc_zone_list" model="ir.ui.view">
+        <field name="name">vtc.zone.list</field>
+        <field name="model">vtc.zone</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="online_driver_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_vtc_zone" model="ir.actions.act_window">
+        <field name="name">Zones</field>
+        <field name="res_model">vtc.zone</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

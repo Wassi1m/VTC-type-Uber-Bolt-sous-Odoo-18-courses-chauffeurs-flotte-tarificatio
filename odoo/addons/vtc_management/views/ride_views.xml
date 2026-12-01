@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="vtc_ride_tree" model="ir.ui.view">
-        <field name="name">vtc.ride.tree</field>
+        <field name="name">vtc.ride.list</field>
         <field name="model">vtc.ride</field>
         <field name="arch" type="xml">
             <list decoration-muted="state == 'cancelled'" decoration-success="state == 'done'">
@@ -12,9 +12,15 @@
                 <field name="category_id"/>
                 <field name="pickup"/>
                 <field name="destination"/>
-                <field name="distance_km"/>
+                <field name="distance_km" optional="show"/>
+                <field name="is_night" optional="hide"/>
                 <field name="price" sum="Total"/>
-                <field name="state" widget="badge"/>
+                <field name="commission_amount" sum="Total" optional="hide"
+                       groups="vtc_management.group_vtc_manager"/>
+                <field name="payment_method" optional="hide"/>
+                <field name="rating" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('accepted', 'in_progress')"
+                       decoration-success="state == 'done'" decoration-warning="state == 'requested'"/>
             </list>
         </field>
     </record>
@@ -25,41 +31,64 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_auto_assign" type="object" string="Affectation automatique"
+                            class="btn-primary" invisible="state != 'requested' or driver_id"/>
                     <button name="action_accept" type="object" string="Accepter" class="btn-primary"
-                            invisible="state != 'requested'"/>
+                            invisible="state != 'requested' or not driver_id"/>
                     <button name="action_start" type="object" string="Démarrer" class="btn-primary"
                             invisible="state != 'accepted'"/>
                     <button name="action_finish" type="object" string="Terminer" class="btn-success"
                             invisible="state != 'in_progress'"/>
+                    <button name="action_open_route" type="object" string="Itinéraire" icon="fa-map-marker"/>
                     <button name="action_cancel" type="object" string="Annuler"
-                            invisible="state in ('done', 'cancelled')"/>
+                            invisible="state in ('done', 'cancelled')"
+                            confirm="Confirmer l'annulation de cette course ?"/>
                     <field name="state" widget="statusbar" statusbar_visible="requested,accepted,in_progress,done"/>
                 </header>
                 <sheet>
+                    <widget name="web_ribbon" title="Annulée" bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <widget name="web_ribbon" title="Tarif de nuit" bg_color="text-bg-dark"
+                            invisible="not is_night or state == 'cancelled'"/>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
                         <group string="Trajet">
-                            <field name="client_id"/>
-                            <field name="pickup"/>
-                            <field name="destination"/>
-                            <field name="distance_km"/>
-                            <field name="duration_min"/>
+                            <field name="client_id" readonly="state != 'requested'"/>
+                            <field name="pickup" readonly="state in ('done', 'cancelled')"/>
+                            <field name="zone_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="destination" readonly="state in ('done', 'cancelled')"/>
+                            <field name="dropoff_zone_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="distance_km" readonly="state in ('done', 'cancelled')"/>
+                            <field name="duration_min" readonly="state in ('done', 'cancelled')"/>
                         </group>
                         <group string="Affectation">
-                            <field name="category_id"/>
-                            <field name="driver_id" readonly="state not in ('requested',)"/>
-                            <field name="vehicle_id" readonly="state not in ('requested',)"/>
+                            <field name="category_id" readonly="state != 'requested'"/>
+                            <field name="passenger_count" readonly="state != 'requested'"/>
+                            <field name="driver_id" readonly="state != 'requested'"/>
+                            <field name="vehicle_id" readonly="state != 'requested'"
+                                   options="{'no_create': True}"/>
                         </group>
                         <group string="Paiement">
-                            <field name="price"/>
+                            <field name="is_night" invisible="1"/>
+                            <field name="price" class="fw-bold"/>
                             <field name="payment_method"/>
-                            <field name="rating" invisible="state != 'done'"/>
+                            <field name="commission_rate" groups="vtc_management.group_vtc_manager"
+                                   readonly="state in ('done', 'cancelled')"/>
+                            <field name="commission_amount" groups="vtc_management.group_vtc_manager"/>
+                            <field name="driver_amount" groups="vtc_management.group_vtc_manager"/>
                         </group>
                         <group string="Horaires">
-                            <field name="request_date"/>
+                            <field name="request_date" readonly="state != 'requested'"/>
                             <field name="start_date"/>
                             <field name="end_date"/>
                         </group>
+                    </group>
+                    <group string="Avis du client" invisible="state != 'done'">
+                        <field name="rating" widget="priority"/>
+                        <field name="feedback" placeholder="Commentaire laissé par le client..."/>
+                    </group>
+                    <group invisible="state != 'cancelled'">
+                        <field name="cancel_reason"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -71,17 +100,26 @@
         <field name="name">vtc.ride.kanban</field>
         <field name="model">vtc.ride</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" records_draggable="0">
-                <field name="state"/>
+            <kanban default_group_by="state" records_draggable="0" quick_create="0">
+                <field name="is_night"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <strong><field name="name"/></strong>
-                            <span class="float-end"><field name="price"/> TND</span>
-                            <div><field name="client_id"/></div>
-                            <div class="text-muted"><field name="pickup"/> → <field name="destination"/></div>
-                            <div><field name="driver_id"/></div>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span class="fw-bold"><field name="price"/> TND</span>
                         </div>
+                        <field name="client_id"/>
+                        <div class="text-muted small">
+                            <i class="fa fa-map-marker me-1" title="Départ"/><field name="pickup"/>
+                        </div>
+                        <div class="text-muted small">
+                            <i class="fa fa-flag-checkered me-1" title="Arrivée"/><field name="destination"/>
+                        </div>
+                        <footer class="pt-1">
+                            <field name="category_id" class="badge text-bg-light"/>
+                            <span t-if="record.is_night.raw_value" class="badge text-bg-dark ms-1">Nuit</span>
+                            <field name="driver_id" class="ms-auto small"/>
+                        </footer>
                     </t>
                 </templates>
             </kanban>
@@ -96,14 +134,21 @@
                 <field name="name"/>
                 <field name="client_id"/>
                 <field name="driver_id"/>
+                <field name="pickup"/>
+                <field name="destination"/>
+                <filter name="pending" string="En attente" domain="[('state','=','requested')]"/>
                 <filter name="active_rides" string="En cours / à traiter"
                         domain="[('state','in',('requested','accepted','in_progress'))]"/>
                 <filter name="done" string="Terminées" domain="[('state','=','done')]"/>
-                <filter name="today" string="Aujourd'hui"
-                        domain="[('request_date','&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="cancelled" string="Annulées" domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter name="night" string="Tarif de nuit" domain="[('is_night','=',True)]"/>
+                <filter name="request_date" string="Date de demande" date="request_date"/>
                 <group expand="0" string="Grouper par">
                     <filter name="g_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
                     <filter name="g_cat" string="Catégorie" context="{'group_by': 'category_id'}"/>
+                    <filter name="g_zone" string="Zone de départ" context="{'group_by': 'zone_id'}"/>
+                    <filter name="g_payment" string="Paiement" context="{'group_by': 'payment_method'}"/>
                     <filter name="g_day" string="Jour" context="{'group_by': 'request_date:day'}"/>
                 </group>
             </search>
@@ -114,8 +159,9 @@
         <field name="name">vtc.ride.graph</field>
         <field name="model">vtc.ride</field>
         <field name="arch" type="xml">
-            <graph type="bar">
-                <field name="driver_id"/>
+            <graph string="Chiffre d'affaires" type="bar" sample="1">
+                <field name="request_date" interval="day"/>
+                <field name="category_id"/>
                 <field name="price" type="measure"/>
             </graph>
         </field>
@@ -125,10 +171,11 @@
         <field name="name">vtc.ride.pivot</field>
         <field name="model">vtc.ride</field>
         <field name="arch" type="xml">
-            <pivot>
-                <field name="request_date" interval="month" type="row"/>
+            <pivot string="Analyse des courses" sample="1">
+                <field name="driver_id" type="row"/>
                 <field name="category_id" type="col"/>
                 <field name="price" type="measure"/>
+                <field name="commission_amount" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -137,12 +184,16 @@
         <field name="name">Courses</field>
         <field name="res_model">vtc.ride</field>
         <field name="view_mode">kanban,list,form,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enregistrer la première course</p>
+            <p>Saisissez la demande du client, puis utilisez l'affectation automatique.</p>
+        </field>
     </record>
 
     <record id="action_vtc_ride_report" model="ir.actions.act_window">
         <field name="name">Analyse des courses</field>
         <field name="res_model">vtc.ride</field>
-        <field name="view_mode">graph,pivot</field>
+        <field name="view_mode">graph,pivot,list</field>
         <field name="context">{'search_default_done': 1}</field>
     </record>
 </odoo>

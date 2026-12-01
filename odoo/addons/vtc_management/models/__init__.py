@@ -1,3 +1,4 @@
+from . import zone
 from . import category
 from . import vehicle
 from . import driver

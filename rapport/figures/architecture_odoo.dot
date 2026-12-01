@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=TB; nodesep=0.35; ranksep=0.45; compound=true;
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", penwidth=1.1];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#2c3e50"];
+  subgraph cluster_p { label="Couche présentation (navigateur)"; style="rounded,filled"; fillcolor="#eaf2f8"; fontname="DejaVu Sans"; fontsize=11;
+     web [label="Client web Odoo\n(framework OWL, JavaScript)", fillcolor="white"];
+     vues [label="Vues XML : liste, formulaire,\nkanban, graphique, pivot", fillcolor="white"]; }
+  subgraph cluster_a { label="Couche application (serveur Odoo 18 – Python 3)"; style="rounded,filled"; fillcolor="#fef5e7"; fontname="DejaVu Sans"; fontsize=11;
+     ctrl [label="Contrôleurs HTTP / JSON-RPC", fillcolor="white"];
+     orm [label="ORM Odoo\n(modèles, champs calculés,\ncontraintes, droits d'accès)", fillcolor="white"];
+     mods [label="Modules : base, mail, …\n+ vtc_management", fillcolor="#fdebd0"]; }
+  subgraph cluster_d { label="Couche données"; style="rounded,filled"; fillcolor="#e9f7ef"; fontname="DejaVu Sans"; fontsize=11;
+     pg [label="PostgreSQL 16", shape=cylinder, fillcolor="white"];
+     fs [label="Filestore\n(pièces jointes, images)", shape=folder, fillcolor="white"]; }
+  web -> ctrl [label="HTTP(S) / JSON-RPC"];
+  vues -> web [style=dashed, arrowhead=none];
+  ctrl -> orm; orm -> mods [dir=both, style=dashed];
+  orm -> pg [label="SQL"]; orm -> fs;
+}

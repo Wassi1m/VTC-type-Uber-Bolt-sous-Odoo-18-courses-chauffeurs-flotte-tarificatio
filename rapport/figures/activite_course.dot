@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=TB; nodesep=0.45; ranksep=0.32;
+  node [fontname="DejaVu Sans", fontsize=9.5, shape=box, style="rounded,filled", fillcolor="#eaf2f8", penwidth=1.1];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#2c3e50"];
+  start [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+  end1 [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  end2 [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  a1 [label="[Client] Demander une course\n(téléphone / application)"];
+  a2 [label="[Opérateur] Saisir la course : client,\ndépart, destination, catégorie"];
+  a3 [label="[Système] Calculer le prix estimé\n(tarif minimum, majoration de nuit)", fillcolor="#fef9e7"];
+  a4 [label="[Opérateur] Lancer l'affectation automatique"];
+  a5 [label="[Système] Rechercher les véhicules disponibles\net trier les chauffeurs (zone, note, charge)", fillcolor="#fef9e7"];
+  d1 [shape=diamond, label="chauffeur\ntrouvé ?", fillcolor="white", width=1.4, height=0.9];
+  a6 [label="[Opérateur] Proposer une autre catégorie\nou annuler la course", fillcolor="#fadbd8"];
+  a7 [label="[Système] Affecter chauffeur + véhicule,\ncourse « Acceptée », chauffeur « En course »", fillcolor="#fef9e7"];
+  a8 [label="[Chauffeur] Rejoindre le client ;\n[Opérateur] Démarrer la course"];
+  a9 [label="[Chauffeur] Effectuer le trajet"];
+  a10 [label="[Opérateur] Terminer la course"];
+  a11 [label="[Système] Calculer durée, prix final, commission ;\nlibérer le véhicule et le chauffeur", fillcolor="#fef9e7"];
+  a12 [label="[Client] Payer et noter la course"];
+  start -> a1 -> a2 -> a3 -> a4 -> a5 -> d1;
+  d1 -> a6 [label="non"]; a6 -> end2;
+  d1 -> a7 [label="oui"]; a7 -> a8 -> a9 -> a10 -> a11 -> a12 -> end1;
+}

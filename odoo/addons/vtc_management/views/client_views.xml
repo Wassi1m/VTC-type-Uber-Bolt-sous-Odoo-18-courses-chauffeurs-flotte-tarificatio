@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="vtc_client_tree" model="ir.ui.view">
-        <field name="name">vtc.client.tree</field>
+        <field name="name">vtc.client.list</field>
         <field name="model">vtc.client</field>
         <field name="arch" type="xml">
             <list>
@@ -9,7 +9,8 @@
                 <field name="phone"/>
                 <field name="email"/>
                 <field name="ride_count"/>
-                <field name="total_spent"/>
+                <field name="last_ride_date"/>
+                <field name="total_spent" sum="Total"/>
             </list>
         </field>
     </record>
@@ -20,24 +21,30 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
+                            <field name="ride_count" widget="statinfo" string="Courses"/>
+                        </button>
+                    </div>
                     <field name="image" widget="image" class="oe_avatar"/>
-                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Nom du client"/></h1></div>
                     <group>
                         <group>
-                            <field name="phone"/>
-                            <field name="email"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
                             <field name="favorite_address"/>
                         </group>
                         <group>
-                            <field name="ride_count"/>
                             <field name="total_spent"/>
+                            <field name="last_ride_date"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Courses">
+                        <page string="Courses" name="rides">
                             <field name="ride_ids" readonly="1">
                                 <list>
                                     <field name="name"/>
+                                    <field name="request_date"/>
                                     <field name="pickup"/>
                                     <field name="destination"/>
                                     <field name="driver_id"/>
@@ -50,6 +57,18 @@
                 </sheet>
                 <chatter/>
             </form>
+        </field>
+    </record>
+
+    <record id="vtc_client_search" model="ir.ui.view">
+        <field name="name">vtc.client.search</field>
+        <field name="model">vtc.client</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+            </search>
         </field>
     </record>
 

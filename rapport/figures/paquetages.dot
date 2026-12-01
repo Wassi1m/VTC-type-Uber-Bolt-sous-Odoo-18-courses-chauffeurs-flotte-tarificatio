@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=TB; nodesep=0.3; ranksep=0.5;
+  node [fontname="DejaVu Sans", fontsize=9.5, shape=tab, style=filled, fillcolor="#fef9e7", penwidth=1.1];
+  edge [fontname="DejaVu Sans", fontsize=8, style=dashed, arrowhead=vee, color="#2c3e50"];
+  root [label="vtc_management\n__manifest__.py", fillcolor="#fdebd0"];
+  models [label="models\nzone, category, vehicle,\ndriver, client, ride"];
+  views [label="views\nlist, form, kanban, search,\ngraph, pivot, menus"];
+  security [label="security\ngroupes + ir.model.access.csv"];
+  data [label="data\nséquence, zones, catégories,\ndonnées de démonstration"];
+  tests [label="tests\ntest_vtc.py (21 tests)"];
+  static [label="static/description\nicon.png"];
+  base [label="base (Odoo)", fillcolor="#eaecee"]; mail [label="mail (Odoo)", fillcolor="#eaecee"];
+  root -> models [arrowhead=none, style=solid]; root -> views [arrowhead=none, style=solid];
+  root -> security [arrowhead=none, style=solid]; root -> data [arrowhead=none, style=solid];
+  root -> tests [arrowhead=none, style=solid]; root -> static [arrowhead=none, style=solid];
+  views -> models [label="«use»", constraint=false]; security -> models [label="«use»", constraint=false];
+  tests -> models [label="«test»", constraint=false];
+  models -> base [label="«import»"]; models -> mail [label="«import»"];
+}

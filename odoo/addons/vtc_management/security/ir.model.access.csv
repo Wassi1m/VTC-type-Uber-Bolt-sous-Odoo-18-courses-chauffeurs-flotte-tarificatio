@@ -1,6 +1,13 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_vtc_category,vtc.category,model_vtc_category,base.group_user,1,1,1,1
-access_vtc_vehicle,vtc.vehicle,model_vtc_vehicle,base.group_user,1,1,1,1
-access_vtc_driver,vtc.driver,model_vtc_driver,base.group_user,1,1,1,1
-access_vtc_client,vtc.client,model_vtc_client,base.group_user,1,1,1,1
-access_vtc_ride,vtc.ride,model_vtc_ride,base.group_user,1,1,1,1
+access_vtc_zone_operator,vtc.zone operator,model_vtc_zone,group_vtc_operator,1,0,0,0
+access_vtc_zone_manager,vtc.zone manager,model_vtc_zone,group_vtc_manager,1,1,1,1
+access_vtc_category_operator,vtc.category operator,model_vtc_category,group_vtc_operator,1,0,0,0
+access_vtc_category_manager,vtc.category manager,model_vtc_category,group_vtc_manager,1,1,1,1
+access_vtc_vehicle_operator,vtc.vehicle operator,model_vtc_vehicle,group_vtc_operator,1,1,0,0
+access_vtc_vehicle_manager,vtc.vehicle manager,model_vtc_vehicle,group_vtc_manager,1,1,1,1
+access_vtc_driver_operator,vtc.driver operator,model_vtc_driver,group_vtc_operator,1,1,0,0
+access_vtc_driver_manager,vtc.driver manager,model_vtc_driver,group_vtc_manager,1,1,1,1
+access_vtc_client_operator,vtc.client operator,model_vtc_client,group_vtc_operator,1,1,1,0
+access_vtc_client_manager,vtc.client manager,model_vtc_client,group_vtc_manager,1,1,1,1
+access_vtc_ride_operator,vtc.ride operator,model_vtc_ride,group_vtc_operator,1,1,1,0
+access_vtc_ride_manager,vtc.ride manager,model_vtc_ride,group_vtc_manager,1,1,1,1

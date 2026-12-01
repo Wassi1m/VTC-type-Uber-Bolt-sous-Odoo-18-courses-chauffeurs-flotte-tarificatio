@@ -1,0 +1,23 @@
+digraph G {
+  rankdir=LR; nodesep=0.5; ranksep=0.9; compound=true;
+  node [fontname="DejaVu Sans", fontsize=10, penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#2c3e50"];
+  pc [shape=box3d, style=filled, fillcolor="#eaf2f8", label="«device»\nPoste utilisateur\n────────────\nNavigateur web\n(Chrome, Firefox)"];
+  subgraph cluster_host {
+    label="«device» Serveur hôte — Ubuntu 24.04 + Docker Engine"; fontname="DejaVu Sans"; fontsize=10;
+    style="filled"; fillcolor="#fbfcfc"; color="#566573";
+    subgraph cluster_odoo { label="«container» odoo (image odoo:18)"; style="rounded,filled"; fillcolor="#fef5e7"; fontsize=10;
+      srv [shape=component, style=filled, fillcolor="white", label="Serveur Odoo 18\n(Python 3)"];
+      mod [shape=component, style=filled, fillcolor="#fdebd0", label="vtc_management\n/mnt/extra-addons"]; }
+    subgraph cluster_db { label="«container» odoo-db (image postgres:16)"; style="rounded,filled"; fillcolor="#e9f7ef"; fontsize=10;
+      pg [shape=cylinder, style=filled, fillcolor="white", label="PostgreSQL 16"]; }
+    v1 [shape=folder, style=filled, fillcolor="#f4f6f6", label="volume\nodoo-data"];
+    v2 [shape=folder, style=filled, fillcolor="#f4f6f6", label="volume\nodoo-db-data"];
+    src [shape=folder, style=filled, fillcolor="#f4f6f6", label="./odoo/addons\n(code source Git)"];
+  }
+  pc -> srv [label="HTTP :8069", lhead=cluster_odoo];
+  srv -> pg [label="TCP :5432", ltail=cluster_odoo, lhead=cluster_db];
+  srv -> mod [style=dashed, arrowhead=none];
+  src -> mod [style=dotted, label="montage"];
+  srv -> v1 [style=dotted]; pg -> v2 [style=dotted];
+}

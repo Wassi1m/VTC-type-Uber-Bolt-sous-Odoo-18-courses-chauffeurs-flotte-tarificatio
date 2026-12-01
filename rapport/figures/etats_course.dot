@@ -1,0 +1,14 @@
+digraph G { rankdir=LR; nodesep=0.6; ranksep=0.9; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eaf2f8", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#2c3e50"];
+  init [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+  fin [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  req [label="Demandée"]; acc [label="Acceptée"]; prog [label="En cours"];
+  done [label="Terminée", fillcolor="#d5f5e3"]; canc [label="Annulée", fillcolor="#fadbd8"];
+  init -> req [label="créer / enregistrer"];
+  req -> acc [label="accepter [chauffeur en ligne,\npermis et documents valides]\nou affectation automatique"];
+  acc -> prog [label="démarrer"];
+  prog -> done [label="terminer /\ncalcul prix, commission"];
+  req -> canc [label="annuler"]; acc -> canc [label="annuler"]; prog -> canc [label="annuler /\nlibérer véhicule"];
+  done -> fin; canc -> fin;
+  {rank=same; done; canc}
+}

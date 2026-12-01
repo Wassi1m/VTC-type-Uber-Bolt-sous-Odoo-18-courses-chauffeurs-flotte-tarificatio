@@ -1,0 +1,16 @@
+digraph G {
+  rankdir=LR; nodesep=0.4; ranksep=0.55;
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eaf2f8", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#2c3e50"];
+  pb [label="Backlog\nproduit", shape=folder, fillcolor="#fdebd0"];
+  sp [label="Planification\ndu sprint"];
+  sb [label="Backlog\ndu sprint", shape=folder, fillcolor="#fdebd0"];
+  run [label="Sprint\n(2 semaines)", shape=circle, fillcolor="#d5f5e3", width=1.3, fixedsize=true];
+  daily [label="Point\nquotidien", shape=ellipse, fillcolor="#fef9e7"];
+  inc [label="Incrément\nfonctionnel", shape=box3d, fillcolor="#d6eaf8"];
+  rev [label="Revue avec\nl'encadrante"];
+  retro [label="Rétrospective"];
+  pb -> sp -> sb -> run -> inc -> rev -> retro;
+  run -> daily [dir=both, style=dashed, arrowhead=normal, arrowtail=normal];
+  retro -> pb [label="ajustement du backlog", constraint=false, style=dashed];
+}

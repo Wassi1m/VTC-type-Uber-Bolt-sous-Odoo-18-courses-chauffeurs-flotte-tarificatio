@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="vtc_vehicle_tree" model="ir.ui.view">
-        <field name="name">vtc.vehicle.tree</field>
+        <field name="name">vtc.vehicle.list</field>
         <field name="model">vtc.vehicle</field>
         <field name="arch" type="xml">
             <list decoration-success="state == 'available'" decoration-warning="state == 'on_ride'"
@@ -12,7 +12,10 @@
                 <field name="year"/>
                 <field name="category_id"/>
                 <field name="driver_id"/>
-                <field name="state" widget="badge"/>
+                <field name="insurance_expiry" optional="show"/>
+                <field name="inspection_expiry" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'"
+                       decoration-warning="state == 'on_ride'" decoration-danger="state == 'maintenance'"/>
             </list>
         </field>
     </record>
@@ -23,27 +26,45 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                    <button name="action_set_maintenance" type="object" string="Mettre en maintenance"
+                            invisible="state != 'available'"/>
+                    <button name="action_set_available" type="object" string="Remettre en service"
+                            class="btn-primary" invisible="state != 'maintenance'"/>
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
+                            <field name="ride_count" widget="statinfo" string="Courses"/>
+                        </button>
+                    </div>
+                    <field name="documents_valid" invisible="1"/>
+                    <widget name="web_ribbon" title="Documents expirés" bg_color="text-bg-danger"
+                            invisible="documents_valid"/>
                     <field name="image" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
+                        <label for="plate"/>
                         <h1><field name="plate" placeholder="123 TU 4567"/></h1>
                     </div>
                     <group>
-                        <group>
+                        <group string="Identification">
                             <field name="brand"/>
                             <field name="model"/>
                             <field name="year"/>
                             <field name="color"/>
                         </group>
-                        <group>
+                        <group string="Exploitation">
                             <field name="category_id"/>
+                            <field name="seats"/>
                             <field name="driver_id"/>
+                        </group>
+                        <group string="Documents">
+                            <field name="insurance_expiry"/>
+                            <field name="inspection_expiry"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Historique des courses">
+                        <page string="Historique des courses" name="rides">
                             <field name="ride_ids" readonly="1">
                                 <list>
                                     <field name="name"/>
@@ -65,15 +86,16 @@
         <field name="name">vtc.vehicle.kanban</field>
         <field name="model">vtc.vehicle</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state">
-                <field name="id"/>
+            <kanban default_group_by="state" records_draggable="0">
+                <field name="documents_valid"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <strong><field name="brand"/> <field name="model"/></strong>
-                            <div><field name="plate"/></div>
-                            <div><field name="category_id"/> — <field name="driver_id"/></div>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold"><field name="brand"/> <field name="model"/></span>
+                            <span t-if="!record.documents_valid.raw_value" class="badge text-bg-danger">Documents</span>
                         </div>
+                        <field name="plate" class="text-muted"/>
+                        <div><field name="category_id"/> — <field name="driver_id"/></div>
                     </t>
                 </templates>
             </kanban>
@@ -90,9 +112,12 @@
                 <field name="driver_id"/>
                 <filter name="available" string="Disponibles" domain="[('state','=','available')]"/>
                 <filter name="maintenance" string="En maintenance" domain="[('state','=','maintenance')]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active','=',False)]"/>
                 <group expand="0" string="Grouper par">
                     <filter name="g_cat" string="Catégorie" context="{'group_by': 'category_id'}"/>
                     <filter name="g_state" string="Statut" context="{'group_by': 'state'}"/>
+                    <filter name="g_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
                 </group>
             </search>
         </field>

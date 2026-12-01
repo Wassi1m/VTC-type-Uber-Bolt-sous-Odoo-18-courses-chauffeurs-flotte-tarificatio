@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_vtc" model="ir.module.category">
+        <field name="name">Gestion VTC</field>
+        <field name="description">Droits d'accès à la plateforme VTC</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- Opérateur : saisie et suivi des courses, clients ; consultation de la flotte -->
+    <record id="group_vtc_operator" model="res.groups">
+        <field name="name">Opérateur</field>
+        <field name="category_id" ref="module_category_vtc"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Administrateur : tous les droits, tarifs, zones, commissions, suspensions -->
+    <record id="group_vtc_manager" model="res.groups">
+        <field name="name">Administrateur</field>
+        <field name="category_id" ref="module_category_vtc"/>
+        <field name="implied_ids" eval="[(4, ref('group_vtc_operator'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,15 @@
+digraph G {
+  rankdir=LR; nodesep=0.6; ranksep=1.0;
+  node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#2c3e50"];
+  user [label="Utilisateur", shape=ellipse, fillcolor="#f2f3f4"];
+  v [label="VUE\nviews/*.xml\n(list, form, kanban,\ngraph, pivot, search)", fillcolor="#d6eaf8"];
+  c [label="CONTRÔLEUR\nactions, menus,\nméthodes action_*()", fillcolor="#fdebd0"];
+  m [label="MODÈLE\nmodels/*.py\n(classes ORM, champs,\ncontraintes, calculs)", fillcolor="#d5f5e3"];
+  db [label="PostgreSQL", shape=cylinder, fillcolor="white"];
+  user -> v [label="interagit"];
+  v -> c [label="événement\n(clic, saisie)"];
+  c -> m [label="appel de méthode"];
+  m -> db [label="requêtes SQL\n(générées)", dir=both];
+  m -> v [label="données", style=dashed, constraint=false];
+}

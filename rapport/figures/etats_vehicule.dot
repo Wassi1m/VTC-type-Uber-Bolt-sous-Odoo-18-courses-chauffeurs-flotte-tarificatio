@@ -1,0 +1,9 @@
+digraph G { rankdir=LR; nodesep=0.6; ranksep=1.1; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eaf2f8", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#2c3e50"];
+  init [shape=circle, style=filled, fillcolor=black, label="", width=0.22, fixedsize=true];
+  fin [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.16, fixedsize=true];
+  av [label="Disponible", fillcolor="#d5f5e3"]; ride [label="En course", fillcolor="#fdebd0"];
+  mt [label="Maintenance", fillcolor="#fadbd8"];
+  init -> av; av -> ride [label="course démarrée"]; ride -> av [label="course terminée / annulée"];
+  av -> mt [label="mettre en maintenance"]; mt -> av [label="remettre en service"];
+}

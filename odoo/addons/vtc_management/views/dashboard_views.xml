@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tableau de bord : une carte par catégorie de service -->
+    <record id="vtc_category_dashboard" model="ir.ui.view">
+        <field name="name">vtc.category.dashboard</field>
+        <field name="model">vtc.category</field>
+        <field name="arch" type="xml">
+            <kanban create="0" can_open="0" class="o_vtc_dashboard">
+                <field name="color"/>
+                <templates>
+                    <t t-name="card" class="p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <field name="name" class="fw-bold fs-3"/>
+                                <field name="description" class="d-block text-muted"/>
+                            </div>
+                            <button name="action_new_ride" type="object" class="btn btn-primary">
+                                <i class="fa fa-plus me-1"/>Nouvelle course
+                            </button>
+                        </div>
+                        <div class="row mt-3 text-center">
+                            <div class="col-4">
+                                <a name="action_view_pending" type="object" class="d-block">
+                                    <field name="pending_ride_count" class="d-block fs-2 fw-bold text-warning"/>
+                                    En attente
+                                </a>
+                            </div>
+                            <div class="col-4">
+                                <a name="action_view_active" type="object" class="d-block">
+                                    <field name="active_ride_count" class="d-block fs-2 fw-bold text-info"/>
+                                    En cours
+                                </a>
+                            </div>
+                            <div class="col-4">
+                                <a name="action_view_done" type="object" class="d-block">
+                                    <field name="done_ride_count" class="d-block fs-2 fw-bold text-success"/>
+                                    Terminées
+                                </a>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between border-top mt-3 pt-2">
+                            <a name="action_view_vehicles" type="object">
+                                <i class="fa fa-car me-1"/>
+                                <field name="available_vehicle_count"/> / <field name="vehicle_count"/> véhicules disponibles
+                            </a>
+                            <span>CA : <field name="revenue_total" class="fw-bold"/> TND</span>
+                        </div>
+                        <div class="text-end text-muted small" groups="vtc_management.group_vtc_manager">
+                            dont commission plateforme : <field name="commission_total"/> TND
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_vtc_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de bord</field>
+        <field name="res_model">vtc.category</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="vtc_category_dashboard"/>
+    </record>
+</odoo>
