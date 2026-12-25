@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vtc_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">vtc.cancel.wizard.form</field>
+        <field name="model">vtc.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="ride_id" invisible="1"/>
+                    <field name="cancel_category" widget="radio"/>
+                    <field name="cancel_reason" placeholder="Facultatif" required="cancel_category == 'other'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirmer l'annulation" class="btn-danger"/>
+                    <button string="Retour" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="vtc_wallet_recharge_form" model="ir.ui.view">
+        <field name="name">vtc.wallet.recharge.form</field>
+        <field name="model">vtc.wallet.recharge</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="client_id" options="{'no_create': True}"/>
+                    <field name="balance"/>
+                    <field name="amount"/>
+                    <field name="method" widget="radio" options="{'horizontal': true}"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Recharger" class="btn-primary"/>
+                    <button string="Retour" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vtc_wallet_recharge" model="ir.actions.act_window">
+        <field name="name">Recharger le portefeuille</field>
+        <field name="res_model">vtc.wallet.recharge</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vtc_fare_estimate_form" model="ir.ui.view">
+        <field name="name">vtc.fare.estimate.form</field>
+        <field name="model">vtc.fare.estimate</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group string="1. Trajet">
+                        <field name="zone_id" options="{'no_create': True}"/>
+                        <field name="dropoff_zone_id" options="{'no_create': True}"/>
+                        <field name="distance_km"/>
+                        <field name="duration_min"/>
+                    </group>
+                    <group string="2. Détails">
+                        <field name="date"/>
+                        <field name="passenger_count"/>
+                        <field name="client_id" placeholder="Facultatif" options="{'no_create': True}"/>
+                        <field name="is_night" invisible="not is_night"/>
+                    </group>
+                </group>
+                <separator string="3. Prix par catégorie"/>
+                <p class="text-muted" invisible="distance_km">Choisissez les deux zones ou saisissez une distance.</p>
+                <field name="line_ids" readonly="1" invisible="not distance_km">
+                    <list>
+                        <field name="category_id"/>
+                        <field name="description"/>
+                        <field name="seats"/>
+                        <field name="available_count"/>
+                        <field name="price" class="fw-bold"/>
+                    </list>
+                </field>
+                <group invisible="not distance_km">
+                    <field name="category_id" widget="selection_badge"/>
+                </group>
+                <footer>
+                    <button name="action_create_ride" type="object" string="Créer la course" class="btn-primary"
+                            invisible="not category_id"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vtc_fare_estimate" model="ir.actions.act_window">
+        <field name="name">Estimer un prix</field>
+        <field name="res_model">vtc.fare.estimate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vtc_payout_generate_form" model="ir.ui.view">
+        <field name="name">vtc.payout.generate.form</field>
+        <field name="model">vtc.payout.generate</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    Un versement est préparé pour chaque chauffeur ayant des courses terminées non réglées sur la période.
+                </p>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="driver_ids" widget="many2many_tags" placeholder="Tous"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate" type="object" string="Préparer" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vtc_payout_generate" model="ir.actions.act_window">
+        <field name="name">Préparer les versements</field>
+        <field name="res_model">vtc.payout.generate</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

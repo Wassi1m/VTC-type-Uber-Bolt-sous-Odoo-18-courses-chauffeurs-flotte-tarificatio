@@ -5,17 +5,36 @@
               groups="vtc_management.group_vtc_operator"/>
 
     <menuitem id="menu_vtc_dashboard" name="Tableau de bord" parent="menu_vtc_root"
-              action="action_vtc_dashboard" sequence="0"/>
+              action="action_vtc_dashboard_client" sequence="0"/>
 
-    <menuitem id="menu_vtc_rides" name="Courses" parent="menu_vtc_root" action="action_vtc_ride" sequence="1"/>
+    <!-- Courses : du plus utilisé au moins utilisé -->
+    <menuitem id="menu_vtc_rides" name="Courses" parent="menu_vtc_root" sequence="1"/>
+    <menuitem id="menu_vtc_dispatch" name="Suivi en direct" parent="menu_vtc_rides" action="action_vtc_dispatch" sequence="1"/>
+    <menuitem id="menu_vtc_bookings" name="Réservations" parent="menu_vtc_rides" action="action_vtc_booking" sequence="2"/>
+    <menuitem id="menu_vtc_all_rides" name="Toutes les courses" parent="menu_vtc_rides" action="action_vtc_ride" sequence="3"/>
+    <menuitem id="menu_vtc_estimate" name="Estimer un prix" parent="menu_vtc_rides" action="action_vtc_fare_estimate" sequence="4"/>
 
-    <menuitem id="menu_vtc_fleet" name="Flotte" parent="menu_vtc_root" sequence="2"/>
-    <menuitem id="menu_vtc_vehicles" name="Véhicules" parent="menu_vtc_fleet" action="action_vtc_vehicle" sequence="1"/>
-    <menuitem id="menu_vtc_drivers" name="Chauffeurs" parent="menu_vtc_fleet" action="action_vtc_driver" sequence="2"/>
+    <menuitem id="menu_vtc_clients" name="Clients" parent="menu_vtc_root" sequence="2"/>
+    <menuitem id="menu_vtc_clients_list" name="Clients" parent="menu_vtc_clients" action="action_vtc_client" sequence="1"/>
+    <menuitem id="menu_vtc_complaints" name="Réclamations" parent="menu_vtc_clients" action="action_vtc_complaint" sequence="2"/>
+    <menuitem id="menu_vtc_promos" name="Codes promo" parent="menu_vtc_clients" action="action_vtc_promo" sequence="3"/>
 
-    <menuitem id="menu_vtc_clients" name="Clients" parent="menu_vtc_root" action="action_vtc_client" sequence="3"/>
+    <menuitem id="menu_vtc_fleet" name="Flotte" parent="menu_vtc_root" sequence="3"/>
+    <menuitem id="menu_vtc_drivers" name="Chauffeurs" parent="menu_vtc_fleet" action="action_vtc_driver" sequence="1"/>
+    <menuitem id="menu_vtc_vehicles" name="Véhicules" parent="menu_vtc_fleet" action="action_vtc_vehicle" sequence="2"/>
+    <menuitem id="menu_vtc_maintenance" name="Entretien" parent="menu_vtc_fleet" action="action_vtc_maintenance" sequence="3"/>
 
-    <menuitem id="menu_vtc_reporting" name="Rapports" parent="menu_vtc_root" action="action_vtc_ride_report" sequence="4"/>
+    <menuitem id="menu_vtc_finance" name="Finances" parent="menu_vtc_root" sequence="4"
+              groups="vtc_management.group_vtc_manager"/>
+    <menuitem id="menu_vtc_payout_generate" name="Préparer les versements" parent="menu_vtc_finance"
+              action="action_vtc_payout_generate" sequence="1"/>
+    <menuitem id="menu_vtc_payouts" name="Versements chauffeurs" parent="menu_vtc_finance" action="action_vtc_payout" sequence="2"/>
+    <menuitem id="menu_vtc_wallet" name="Portefeuilles clients" parent="menu_vtc_finance" action="action_vtc_wallet_move" sequence="3"/>
+
+    <menuitem id="menu_vtc_reporting" name="Rapports" parent="menu_vtc_root" sequence="5"/>
+    <menuitem id="menu_vtc_report_rides" name="Analyse des courses" parent="menu_vtc_reporting" action="action_vtc_ride_report" sequence="1"/>
+    <menuitem id="menu_vtc_report_categories" name="Activité par catégorie" parent="menu_vtc_reporting" action="action_vtc_dashboard" sequence="2"/>
+    <menuitem id="menu_vtc_report_maintenance" name="Coûts d'entretien" parent="menu_vtc_reporting" action="action_vtc_maintenance_report" sequence="3"/>
 
     <menuitem id="menu_vtc_config" name="Configuration" parent="menu_vtc_root" sequence="99"
               groups="vtc_management.group_vtc_manager"/>

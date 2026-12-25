@@ -1,5 +1,9 @@
-from odoo import _, api, fields, models
+from datetime import timedelta
+
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+from .common import DOCUMENT_STATUS, EXPIRY_WARNING_DAYS, document_status
 
 
 class VtcVehicle(models.Model):
@@ -21,6 +25,11 @@ class VtcVehicle(models.Model):
     insurance_expiry = fields.Date("Fin d'assurance", tracking=True)
     inspection_expiry = fields.Date('Prochaine visite technique', tracking=True)
     documents_valid = fields.Boolean('Documents à jour', compute='_compute_documents_valid')
+    document_status = fields.Selection(DOCUMENT_STATUS, 'État des documents', compute='_compute_documents_valid')
+    odometer = fields.Integer('Kilométrage', compute='_compute_maintenance')
+    maintenance_ids = fields.One2many('vtc.maintenance', 'vehicle_id', 'Entretiens')
+    maintenance_count = fields.Integer('Nb entretiens', compute='_compute_maintenance')
+    maintenance_cost = fields.Float("Coût d'entretien (TND)", compute='_compute_maintenance', digits=(10, 3))
     state = fields.Selection([
         ('available', 'Disponible'),
         ('on_ride', 'En course'),
@@ -50,6 +59,15 @@ class VtcVehicle(models.Model):
         for v in self:
             dates = [d for d in (v.insurance_expiry, v.inspection_expiry) if d]
             v.documents_valid = all(d >= today for d in dates)
+            v.document_status = document_status(dates, today)
+
+    @api.depends('maintenance_ids.state', 'maintenance_ids.cost', 'maintenance_ids.odometer')
+    def _compute_maintenance(self):
+        for v in self:
+            done = v.maintenance_ids.filtered(lambda m: m.state == 'done')
+            v.maintenance_count = len(v.maintenance_ids)
+            v.maintenance_cost = sum(done.mapped('cost'))
+            v.odometer = max(v.maintenance_ids.mapped('odometer'), default=0)
 
     @api.constrains('year')
     def _check_year(self):
@@ -90,3 +108,32 @@ class VtcVehicle(models.Model):
             'context': {},
         })
         return action
+
+    def action_view_maintenance(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('vtc_management.action_vtc_maintenance')
+        action.update({
+            'domain': [('vehicle_id', '=', self.id)],
+            'view_mode': 'list,form',
+            'views': [(False, 'list'), (False, 'form')],
+            'context': {'default_vehicle_id': self.id},
+        })
+        return action
+
+    # --- Tâche planifiée ---
+    @api.model
+    def _cron_document_alerts(self):
+        """Crée une activité « à faire » pour chaque document expiré ou bientôt expiré."""
+        limit = fields.Date.context_today(self) + timedelta(days=EXPIRY_WARNING_DAYS)
+        managers = self.env.ref('vtc_management.group_vtc_manager').users
+        user = managers.filtered(lambda u: u.active and u.id != SUPERUSER_ID)[:1] or self.env.user
+        documents = [
+            ('vtc.vehicle', 'insurance_expiry', _("Renouveler l'assurance")),
+            ('vtc.vehicle', 'inspection_expiry', _('Passer la visite technique')),
+            ('vtc.driver', 'license_expiry', _('Renouveler le permis de conduire')),
+        ]
+        for model, field, summary in documents:
+            for record in self.env[model].search([(field, '!=', False), (field, '<=', limit)]):
+                if not record.activity_ids.filtered(lambda a: a.summary == summary):
+                    record.activity_schedule('mail.mail_activity_data_todo', date_deadline=record[field],
+                                             summary=summary, user_id=user.id)

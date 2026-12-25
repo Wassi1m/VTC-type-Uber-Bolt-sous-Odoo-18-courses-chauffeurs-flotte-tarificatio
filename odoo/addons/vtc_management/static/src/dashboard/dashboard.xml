@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="vtc_management.Dashboard">
+        <div class="o_action o_vtc_home h-100 overflow-auto">
+            <div class="o_vtc_home_inner p-3">
+
+                <!-- En-tête : actions rapides et période -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-primary" t-on-click="() => this.newRide('now')">
+                            <i class="fa fa-plus me-1"/>Nouvelle course
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="() => this.newRide('scheduled')">
+                            <i class="fa fa-calendar me-1"/>Réserver à l'avance
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="() => this.openMenu('vtc_management.action_vtc_fare_estimate')">
+                            <i class="fa fa-calculator me-1"/>Estimer un prix
+                        </button>
+                        <button class="btn btn-secondary" t-on-click="() => this.openMenu('vtc_management.action_vtc_dispatch')">
+                            <i class="fa fa-columns me-1"/>Suivi en direct
+                        </button>
+                    </div>
+                </div>
+
+                <!-- En ce moment -->
+                <h2 class="o_vtc_title">En ce moment</h2>
+                <div class="o_vtc_grid o_vtc_grid_live mb-4">
+                    <button t-foreach="state.data.live" t-as="tile" t-key="tile.label"
+                            class="o_vtc_card o_vtc_tile" t-on-click="() => this.open(tile.action)">
+                        <span class="o_vtc_label"><i t-attf-class="fa fa-fw {{tile.icon}} me-1"/><t t-esc="tile.label"/></span>
+                        <span class="o_vtc_value" t-esc="tile.value"/>
+                    </button>
+                </div>
+
+                <div class="o_vtc_grid o_vtc_grid_main mb-4">
+                    <!-- Courses à affecter -->
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">Courses à affecter</h3>
+                        <p t-if="!state.data.pending.length" class="text-muted mb-0">
+                            <i class="fa fa-check me-1"/>Toutes les demandes ont un chauffeur.
+                        </p>
+                        <div t-foreach="state.data.pending" t-as="ride" t-key="ride.id" class="o_vtc_row">
+                            <button class="o_vtc_link flex-grow-1" t-on-click="() => this.openRecord('vtc.ride', ride.id)">
+                                <span class="fw-bold" t-esc="ride.client"/>
+                                <span class="text-muted"> · <t t-esc="ride.category"/> · <t t-esc="format(ride.price, 'money')"/></span>
+                                <span class="d-block small">
+                                    <t t-esc="ride.pickup"/> <i class="fa fa-long-arrow-right mx-1"/> <t t-esc="ride.destination"/>
+                                </span>
+                                <span t-attf-class="d-block small {{ride.urgent ? 'text-danger fw-bold' : 'text-muted'}}">
+                                    <i class="fa fa-clock-o me-1"/><t t-esc="ride.timing"/>
+                                </span>
+                            </button>
+                            <button t-if="ride.can_dispatch" class="btn btn-primary btn-sm flex-shrink-0" t-att-disabled="state.busy"
+                                    t-on-click="() => this.assign(ride)">Trouver un chauffeur</button>
+                            <span t-else="" class="badge text-bg-light flex-shrink-0">Automatique</span>
+                        </div>
+                    </section>
+
+                    <!-- À surveiller -->
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">À surveiller</h3>
+                        <p t-if="!state.data.alerts.length" class="text-muted mb-0">
+                            <i class="fa fa-check me-1"/>Rien à signaler.
+                        </p>
+                        <button t-foreach="state.data.alerts" t-as="alert" t-key="alert.label"
+                                class="o_vtc_row o_vtc_link" t-on-click="() => this.open(alert.action)">
+                            <i t-attf-class="fa fa-fw text-{{alert.level}} {{alert.level === 'info' ? 'fa-info-circle' : 'fa-exclamation-triangle'}}"
+                               t-att-title="alert.level === 'danger' ? 'Urgent' : 'À prévoir'"/>
+                            <span class="flex-grow-1" t-esc="alert.label"/>
+                            <span class="fw-bold" t-esc="alert.count"/>
+                            <i class="fa fa-angle-right text-muted"/>
+                        </button>
+                    </section>
+                </div>
+
+                <!-- Activité sur la période -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="o_vtc_title mb-0">Activité</h2>
+                    <div class="btn-group" role="group" aria-label="Période">
+                        <button t-foreach="periods" t-as="period" t-key="period.id"
+                                t-attf-class="btn btn-sm {{state.period === period.id ? 'btn-primary' : 'btn-secondary'}}"
+                                t-att-aria-pressed="state.period === period.id ? 'true' : 'false'"
+                                t-on-click="() => this.setPeriod(period.id)" t-esc="period.label"/>
+                    </div>
+                </div>
+                <div class="o_vtc_grid o_vtc_grid_live mb-3">
+                    <button t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key"
+                            class="o_vtc_card o_vtc_tile" t-on-click="() => this.open(kpi.action)">
+                        <span class="o_vtc_label" t-esc="kpi.label"/>
+                        <span class="o_vtc_value" t-esc="format(kpi.value, kpi.kind)"/>
+                        <span t-if="kpi.delta !== null and kpi.delta !== false" class="small text-muted">
+                            <span t-attf-class="fw-bold {{kpi.good ? 'text-success' : 'text-danger'}}" t-esc="formatDelta(kpi.delta)"/>
+                            vs période précédente
+                        </span>
+                    </button>
+                </div>
+
+                <div class="o_vtc_grid o_vtc_grid_main mb-3">
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">
+                            Chiffre d'affaires <t t-if="state.period === 'year'">par mois</t><t t-else="">par jour</t> (TND)
+                        </h3>
+                        <div t-if="hasRevenue" class="o_vtc_chart"><canvas t-ref="revenue" role="img" aria-label="Chiffre d'affaires dans le temps"/></div>
+                        <p t-else="" class="text-muted">Aucune course terminée sur cette période.</p>
+                    </section>
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">Demandes par heure de départ</h3>
+                        <div t-if="hasHours" class="o_vtc_chart"><canvas t-ref="hours" role="img" aria-label="Nombre de courses par heure de la journée"/></div>
+                        <p t-else="" class="text-muted">Aucune demande sur cette période.</p>
+                    </section>
+                </div>
+
+                <div class="o_vtc_grid o_vtc_grid_main">
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">Meilleurs chauffeurs</h3>
+                        <p t-if="!state.data.drivers.length" class="text-muted mb-0">Aucune course terminée sur cette période.</p>
+                        <table t-else="" class="table table-sm mb-0">
+                            <thead>
+                                <tr><th>Chauffeur</th><th class="text-end">Note</th><th class="text-end">Courses</th><th class="text-end">CA</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.data.drivers" t-as="driver" t-key="driver.id">
+                                    <td><button class="o_vtc_link" t-on-click="() => this.openRecord('vtc.driver', driver.id)" t-esc="driver.name"/></td>
+                                    <td class="text-end" t-esc="format(driver.rating, 'rating')"/>
+                                    <td class="text-end" t-esc="driver.count"/>
+                                    <td class="text-end" t-esc="format(driver.revenue, 'money')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section class="o_vtc_card">
+                        <h3 class="o_vtc_subtitle">Chiffre d'affaires par catégorie</h3>
+                        <p t-if="!state.data.categories.length" class="text-muted mb-0">Aucune course terminée sur cette période.</p>
+                        <div t-foreach="state.data.categories" t-as="cat" t-key="cat.id" class="mb-3"
+                             t-att-title="format(cat.count, 'rides')">
+                            <div class="d-flex justify-content-between">
+                                <span><t t-esc="cat.name"/> <span class="text-muted small">(<t t-esc="format(cat.count, 'rides')"/>)</span></span>
+                                <span class="fw-bold" t-esc="format(cat.revenue, 'money')"/>
+                            </div>
+                            <div class="o_vtc_bar" t-attf-style="width: {{cat.share}}%"/>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

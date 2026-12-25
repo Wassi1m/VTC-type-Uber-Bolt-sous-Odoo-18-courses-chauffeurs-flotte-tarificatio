@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Codes promo ============ -->
+    <record id="demo_promo_welcome" model="vtc.promo">
+        <field name="name">Offre de bienvenue</field>
+        <field name="code">BIENVENUE</field>
+        <field name="discount_type">percent</field>
+        <field name="value">20</field>
+        <field name="max_discount">10</field>
+    </record>
+    <record id="demo_promo_airport" model="vtc.promo">
+        <field name="name">Spécial aéroport</field>
+        <field name="code">AERO5</field>
+        <field name="discount_type">fixed</field>
+        <field name="value">5</field>
+        <field name="min_price">15</field>
+        <field name="limit_per_client">0</field>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_promo_expired" model="vtc.promo">
+        <field name="name">Rentrée universitaire</field>
+        <field name="code">RENTREE</field>
+        <field name="discount_type">percent</field>
+        <field name="value">15</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(months=3)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() - relativedelta(months=1)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <!-- ============ Réservations à l'avance ============ -->
+    <record id="demo_ride_18" model="vtc.ride">
+        <field name="client_id" ref="demo_client_1"/>
+        <field name="category_id" ref="cat_comfort"/>
+        <field name="booking_type">scheduled</field>
+        <field name="scheduled_date" eval="(DateTime.now() + timedelta(days=1)).replace(hour=6, minute=30, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="pickup">Rue du Lac Biwa, Les Berges du Lac</field>
+        <field name="destination">Aéroport Tunis-Carthage</field>
+        <field name="zone_id" ref="zone_lac"/>
+        <field name="dropoff_zone_id" ref="zone_aeroport"/>
+        <field name="distance_km">9</field>
+        <field name="duration_min">18</field>
+        <field name="promo_id" ref="demo_promo_welcome"/>
+        <field name="payment_method">card</field>
+    </record>
+    <record id="demo_ride_19" model="vtc.ride">
+        <field name="client_id" ref="demo_client_5"/>
+        <field name="category_id" ref="cat_eco"/>
+        <field name="booking_type">scheduled</field>
+        <field name="scheduled_date" eval="(DateTime.now() + timedelta(days=2)).replace(hour=13, minute=0, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="pickup">El Menzah 6</field>
+        <field name="destination">La Marsa Corniche</field>
+        <field name="zone_id" ref="zone_menzah"/>
+        <field name="dropoff_zone_id" ref="zone_marsa"/>
+        <field name="distance_km">19</field>
+        <field name="duration_min">35</field>
+    </record>
+    <record id="demo_ride_20" model="vtc.ride">
+        <field name="client_id" ref="demo_client_6"/>
+        <field name="category_id" ref="cat_van"/>
+        <field name="booking_type">scheduled</field>
+        <field name="scheduled_date" eval="(DateTime.now() + timedelta(days=3)).replace(hour=8, minute=15, second=0).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="passenger_count">5</field>
+        <field name="pickup">Ben Arous Centre</field>
+        <field name="destination">Carthage Byrsa</field>
+        <field name="zone_id" ref="zone_ben_arous"/>
+        <field name="dropoff_zone_id" ref="zone_carthage"/>
+        <field name="distance_km">20</field>
+        <field name="duration_min">36</field>
+    </record>
+
+    <!-- ============ Portefeuilles ============ -->
+    <record id="demo_wallet_1" model="vtc.wallet.move">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="move_type">recharge</field>
+        <field name="amount">50</field>
+        <field name="note">Recharge (Carte bancaire)</field>
+        <field name="date" eval="(DateTime.now() - timedelta(days=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_wallet_2" model="vtc.wallet.move">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="move_type">payment</field>
+        <field name="amount" eval="-10.7"/>
+        <field name="ride_id" ref="demo_ride_3"/>
+        <field name="note">Paiement de course</field>
+        <field name="date" eval="(DateTime.now() - timedelta(days=5)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+    <record id="demo_wallet_3" model="vtc.wallet.move">
+        <field name="client_id" ref="demo_client_3"/>
+        <field name="move_type">payment</field>
+        <field name="amount" eval="-9.0"/>
+        <field name="ride_id" ref="demo_ride_9"/>
+        <field name="note">Paiement de course</field>
+        <field name="date" eval="(DateTime.now() - timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+
+    <!-- ============ Entretiens ============ -->
+    <record id="demo_maintenance_1" model="vtc.maintenance">
+        <field name="vehicle_id" ref="demo_vehicle_6"/>
+        <field name="maintenance_type">repair</field>
+        <field name="garage">Garage El Amen, Ben Arous</field>
+        <field name="odometer">128400</field>
+        <field name="cost">480</field>
+        <field name="date_planned" eval="(DateTime.today() - relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="state">in_progress</field>
+        <field name="note">Embrayage à remplacer.</field>
+    </record>
+    <record id="demo_maintenance_2" model="vtc.maintenance">
+        <field name="vehicle_id" ref="demo_vehicle_1"/>
+        <field name="maintenance_type">oil</field>
+        <field name="garage">Kia Service, La Charguia</field>
+        <field name="odometer">61250</field>
+        <field name="date_planned" eval="(DateTime.today() + relativedelta(days=5)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_maintenance_3" model="vtc.maintenance">
+        <field name="vehicle_id" ref="demo_vehicle_4"/>
+        <field name="maintenance_type">tires</field>
+        <field name="odometer">94800</field>
+        <field name="date_planned" eval="(DateTime.today() - relativedelta(days=3)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_maintenance_4" model="vtc.maintenance">
+        <field name="vehicle_id" ref="demo_vehicle_2"/>
+        <field name="maintenance_type">brakes</field>
+        <field name="garage">Ennakl, Tunis</field>
+        <field name="odometer">45100</field>
+        <field name="cost">260</field>
+        <field name="date_planned" eval="(DateTime.today() - relativedelta(days=20)).strftime('%Y-%m-%d')"/>
+        <field name="date_done" eval="(DateTime.today() - relativedelta(days=20)).strftime('%Y-%m-%d')"/>
+        <field name="state">done</field>
+    </record>
+
+    <!-- ============ Réclamations ============ -->
+    <record id="demo_complaint_1" model="vtc.complaint">
+        <field name="client_id" ref="demo_client_6"/>
+        <field name="ride_id" ref="demo_ride_6"/>
+        <field name="category">late</field>
+        <field name="priority">1</field>
+        <field name="description">Le chauffeur est arrivé avec 20 minutes de retard, le client a failli rater son vol.</field>
+    </record>
+    <record id="demo_complaint_2" model="vtc.complaint">
+        <field name="client_id" ref="demo_client_4"/>
+        <field name="ride_id" ref="demo_ride_10"/>
+        <field name="category">lost</field>
+        <field name="description">Lunettes oubliées sur la banquette arrière.</field>
+        <field name="state">in_progress</field>
+    </record>
+</odoo>

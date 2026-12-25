@@ -1,0 +1,158 @@
+@@CHAPTER 3 | Analyse et spécification des besoins | Introduction; Identification des acteurs; Spécification des besoins; Diagramme de cas d'utilisation global; Description textuelle des cas d'utilisation; Conclusion
+<h2>Introduction</h2>
+<p>Ce chapitre identifie les acteurs du système, puis spécifie les besoins fonctionnels, les besoins non
+fonctionnels et les principaux cas d'utilisation.</p>
+
+<h2>Identification des acteurs</h2>
+<div class="tbl" data-cap="Acteurs du système" data-key="acteurs">
+<table>
+<tr><th style="width:22%">Acteur</th><th style="width:20%">Type</th><th>Rôle</th></tr>
+<tr><td>Opérateur</td><td>Humain, principal</td><td>Reçoit les demandes, crée les courses, affecte les chauffeurs, suit les clients, les réclamations et l'entretien</td></tr>
+<tr><td>Administrateur</td><td>Humain, principal</td><td>Fait tout ce que fait l'opérateur ; gère en plus la flotte, les tarifs, les codes promo, les commissions et les versements</td></tr>
+<tr><td>Tâches planifiées</td><td>Système</td><td>Affectent les réservations qui approchent et alertent sur les documents bientôt expirés</td></tr>
+<tr><td>Google Maps</td><td>Système externe</td><td>Affiche l'itinéraire d'une course dans un nouvel onglet</td></tr>
+</table></div>
+<p>Le client et le chauffeur ne se connectent pas au système dans cette version. Le client appelle l'opérateur,
+et l'opérateur enregistre l'avancement de la course. Leurs applications mobiles font partie des perspectives.</p>
+
+<h2>Spécification des besoins</h2>
+<h3>Besoins fonctionnels</h3>
+<h4>Courses</h4>
+<ul>
+<li><b>BF1 :</b> estimer le prix d'un trajet dans chaque catégorie, avant de créer la course ;</li>
+<li><b>BF2 :</b> créer une course immédiate ou une réservation à l'avance ;</li>
+<li><b>BF3 :</b> calculer automatiquement la distance, la durée et le prix, avec tarif minimum et majoration de nuit ;</li>
+<li><b>BF4 :</b> affecter un chauffeur automatiquement ou à la main ;</li>
+<li><b>BF5 :</b> démarrer, terminer ou annuler une course, avec un motif d'annulation ;</li>
+<li><b>BF6 :</b> enregistrer la note et le commentaire du client, et imprimer un reçu PDF.</li>
+</ul>
+<h4>Clients</h4>
+<ul>
+<li><b>BF7 :</b> gérer les fiches des clients et leur historique de courses ;</li>
+<li><b>BF8 :</b> accorder une remise de fidélité selon les dépenses (Bronze, Argent, Or) ;</li>
+<li><b>BF9 :</b> gérer un portefeuille prépayé et des codes promo ;</li>
+<li><b>BF10 :</b> suivre les réclamations jusqu'à leur résolution, avec un geste commercial éventuel.</li>
+</ul>
+<h4>Flotte</h4>
+<ul>
+<li><b>BF11 :</b> gérer les chauffeurs : permis, zone, disponibilité, suspension, statistiques ;</li>
+<li><b>BF12 :</b> gérer les véhicules et leurs documents, avec alerte 30 jours avant l'échéance ;</li>
+<li><b>BF13 :</b> planifier les entretiens et suivre leur coût.</li>
+</ul>
+<h4>Finances et pilotage</h4>
+<ul>
+<li><b>BF14 :</b> calculer la commission de la plateforme et la part du chauffeur pour chaque course ;</li>
+<li><b>BF15 :</b> préparer les versements des chauffeurs et imprimer leur relevé PDF ;</li>
+<li><b>BF16 :</b> afficher un tableau de bord en direct : demandes à traiter, alertes, chiffres clés ;</li>
+<li><b>BF17 :</b> analyser l'activité par graphique et tableau croisé.</li>
+</ul>
+<h4>Administration</h4>
+<ul>
+<li><b>BF18 :</b> définir les zones, les catégories et les tarifs ;</li>
+<li><b>BF19 :</b> limiter chaque utilisateur aux fonctions de son rôle.</li>
+</ul>
+
+<h3>Besoins non fonctionnels</h3>
+<div class="tbl" data-cap="Besoins non fonctionnels" data-key="bnf">
+<table>
+<tr><th style="width:17%">Exigence</th><th style="width:38%">Description</th><th>Critère mesurable</th></tr>
+<tr><td>Rapidité</td><td>L'opérateur travaille au téléphone et ne doit pas attendre</td><td>Réponse du serveur inférieure à 100 ms pour les actions courantes</td></tr>
+<tr><td>Charge</td><td>Plusieurs opérateurs travaillent en même temps</td><td>40 utilisateurs simultanés sans erreur</td></tr>
+<tr><td>Fiabilité</td><td>Les règles de gestion sont toujours appliquées</td><td>Tests automatisés tous réussis ; au moins 80 % du code Python exécuté par les tests</td></tr>
+<tr><td>Intégrité</td><td>Une course payée ne change plus</td><td>Champs figés après la fin de course ; historique des prix conservé</td></tr>
+<tr><td>Sécurité</td><td>Chacun voit seulement ce qui le concerne</td><td>Authentification obligatoire, deux rôles, montants sensibles réservés à l'administrateur</td></tr>
+<tr><td>Ergonomie</td><td>L'outil se comprend sans formation longue</td><td>Interface en français ; affectation d'un chauffeur en un clic depuis l'accueil</td></tr>
+<tr><td>Traçabilité</td><td>On sait qui a changé quoi</td><td>Historique des changements sur les documents principaux</td></tr>
+<tr><td>Portabilité</td><td>Installation identique sur tout poste</td><td>Démarrage en une commande avec Docker Compose</td></tr>
+<tr><td>Disponibilité</td><td>Les données survivent à un arrêt</td><td>Volumes Docker persistants, sauvegarde de la base</td></tr>
+<tr><td>Maintenabilité</td><td>Le module évolue sans perdre les données</td><td>Code séparé par métier, mise à jour testée depuis l'ancienne version</td></tr>
+</table></div>
+
+<h2>Diagramme de cas d'utilisation global</h2>
+<p>La {{fig:usecase}} relie chaque acteur aux fonctions qu'il utilise. Tous les cas demandent une
+authentification préalable.</p>
+<figure data-key="usecase"><img src="img/fig_usecase.svg" style="width:96%"><figcaption>Diagramme de cas d'utilisation global</figcaption></figure>
+<p>L'opérateur est l'utilisateur principal : il traite les courses du matin au soir. L'administrateur règle le
+système et tient les comptes. Les tâches planifiées travaillent sans intervention humaine.</p>
+
+<h2>Description textuelle des cas d'utilisation</h2>
+<h3>Cas d'utilisation « Créer une course et affecter un chauffeur »</h3>
+<div class="tbl" data-cap="Description du cas « Créer une course et affecter un chauffeur »">
+<table>
+<tr><th style="width:22%">Élément</th><th>Description</th></tr>
+<tr><td>Acteur</td><td>Opérateur</td></tr>
+<tr><td>Précondition</td><td>L'opérateur est connecté ; au moins un chauffeur est en ligne</td></tr>
+<tr><td>Scénario nominal</td><td>1. L'opérateur clique sur « Nouvelle course » et choisit le client.<br>
+2. Il indique les zones de départ et d'arrivée ; le système propose la distance et la durée.<br>
+3. Il choisit la catégorie ; le système affiche le prix, remise comprise.<br>
+4. Il enregistre ; le système attribue une référence RIDE/AAAA/NNNNN.<br>
+5. Il clique sur « Trouver un chauffeur ».<br>
+6. Le système choisit le meilleur chauffeur, passe la course à « Acceptée » et le chauffeur à « En course ».</td></tr>
+<tr><td>Scénario alternatif</td><td>5a. L'opérateur choisit lui-même le chauffeur, puis clique sur « Confirmer le chauffeur ».<br>
+6a. Aucun chauffeur ne convient : un message l'indique et la course reste « Demandée ».</td></tr>
+<tr><td>Exceptions</td><td>Trop de passagers pour la catégorie, code promo non valable ou portefeuille insuffisant : un message explique le refus</td></tr>
+<tr><td>Postcondition</td><td>Le chauffeur est réservé pour cette course et ne peut pas en recevoir une autre</td></tr>
+</table></div>
+
+<h3>Cas d'utilisation « Réserver une course à l'avance »</h3>
+<div class="tbl" data-cap="Description du cas « Réserver une course à l'avance »">
+<table>
+<tr><th style="width:22%">Élément</th><th>Description</th></tr>
+<tr><td>Acteurs</td><td>Opérateur, tâches planifiées</td></tr>
+<tr><td>Précondition</td><td>Le client connaît son heure de départ</td></tr>
+<tr><td>Scénario nominal</td><td>1. L'opérateur choisit « Réservation à l'avance » et saisit la date et l'heure.<br>
+2. Le système calcule le prix selon l'heure de <i>départ</i>, et non l'heure de l'appel.<br>
+3. La réservation apparaît dans le calendrier.<br>
+4. Trente minutes avant le départ, la tâche planifiée affecte un chauffeur.</td></tr>
+<tr><td>Scénario alternatif</td><td>3a. L'opérateur déplace la réservation dans le calendrier : l'heure et le tarif sont recalculés.<br>
+4a. Un chauffeur a été présélectionné et il est libre : le système le garde.<br>
+4b. Aucun chauffeur n'est libre : la tâche réessaie cinq minutes plus tard et la course est signalée comme urgente.</td></tr>
+<tr><td>Postcondition</td><td>La course est « Acceptée » avant l'heure de départ, sans avoir bloqué un chauffeur trop tôt</td></tr>
+</table></div>
+
+<h3>Cas d'utilisation « Terminer une course »</h3>
+<div class="tbl" data-cap="Description du cas « Terminer une course »">
+<table>
+<tr><th style="width:22%">Élément</th><th>Description</th></tr>
+<tr><td>Acteur</td><td>Opérateur</td></tr>
+<tr><td>Précondition</td><td>La course est « En cours »</td></tr>
+<tr><td>Scénario nominal</td><td>1. L'opérateur clique sur « Terminer la course ».<br>
+2. Le système enregistre l'heure de fin et calcule la commission et la part du chauffeur.<br>
+3. Si le client paie par portefeuille, le système débite son solde.<br>
+4. Le véhicule redevient « Disponible » et le chauffeur « En ligne », dans la zone d'arrivée.<br>
+5. L'opérateur saisit la note du client et imprime le reçu.</td></tr>
+<tr><td>Exception</td><td>Le solde du portefeuille est devenu insuffisant : l'opérateur doit le recharger ou changer le mode de paiement</td></tr>
+<tr><td>Postcondition</td><td>Le trajet, le prix et le paiement sont figés ; les statistiques et le niveau de fidélité sont à jour</td></tr>
+</table></div>
+
+<h3>Cas d'utilisation « Traiter une réclamation »</h3>
+<div class="tbl" data-cap="Description du cas « Traiter une réclamation »">
+<table>
+<tr><th style="width:22%">Élément</th><th>Description</th></tr>
+<tr><td>Acteurs</td><td>Opérateur, administrateur</td></tr>
+<tr><td>Précondition</td><td>Le client est enregistré</td></tr>
+<tr><td>Scénario nominal</td><td>1. L'opérateur ouvre la course concernée et crée la réclamation : motif, priorité, description.<br>
+2. Il la prend en charge, puis écrit la réponse apportée au client.<br>
+3. Il clôture la réclamation.</td></tr>
+<tr><td>Scénario alternatif</td><td>3a. Un geste commercial est accordé : seul l'administrateur peut clôturer, et le montant est crédité sur le portefeuille du client</td></tr>
+<tr><td>Exception</td><td>La réponse est vide : la clôture est refusée</td></tr>
+<tr><td>Postcondition</td><td>La réclamation est « Résolue » et datée ; elle ne peut pas être remboursée deux fois</td></tr>
+</table></div>
+
+<h3>Cas d'utilisation « Régler un chauffeur »</h3>
+<div class="tbl" data-cap="Description du cas « Régler un chauffeur »">
+<table>
+<tr><th style="width:22%">Élément</th><th>Description</th></tr>
+<tr><td>Acteur</td><td>Administrateur</td></tr>
+<tr><td>Précondition</td><td>Des courses terminées n'ont pas encore été réglées</td></tr>
+<tr><td>Scénario nominal</td><td>1. L'administrateur choisit une période dans « Préparer les versements ».<br>
+2. Le système crée un versement par chauffeur et y range ses courses.<br>
+3. Il calcule le solde net entre ce que la plateforme doit au chauffeur et ce que le chauffeur lui doit.<br>
+4. L'administrateur imprime le relevé, paie et clique sur « Marquer comme réglé ».</td></tr>
+<tr><td>Exception</td><td>Aucune course à régler sur la période : un message indique que tout est à jour</td></tr>
+<tr><td>Postcondition</td><td>Chaque course figure dans un seul versement ; un versement réglé ne peut plus être modifié ni supprimé</td></tr>
+</table></div>
+
+<h2>Conclusion</h2>
+<p>Ce chapitre a défini quatre acteurs, dix-neuf besoins fonctionnels et dix exigences non fonctionnelles
+accompagnées de critères mesurables. Le chapitre suivant présente la conception qui y répond.</p>

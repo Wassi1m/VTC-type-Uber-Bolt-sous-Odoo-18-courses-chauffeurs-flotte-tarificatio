@@ -11,6 +11,9 @@
                 <field name="ride_count"/>
                 <field name="last_ride_date"/>
                 <field name="total_spent" sum="Total"/>
+                <field name="wallet_balance" optional="show"/>
+                <field name="loyalty_level" widget="badge" decoration-warning="loyalty_level == 'gold'"
+                       decoration-info="loyalty_level == 'silver'"/>
             </list>
         </field>
     </record>
@@ -20,21 +23,36 @@
         <field name="model">vtc.client</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_new_ride" type="object" string="Nouvelle course" class="btn-primary"
+                            icon="fa-plus" invisible="not id"/>
+                    <button name="%(action_vtc_wallet_recharge)d" type="action" string="Recharger le portefeuille"
+                            icon="fa-credit-card" context="{'default_client_id': id}" invisible="not id"/>
+                </header>
                 <sheet>
+                    <field name="id" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
                             <field name="ride_count" widget="statinfo" string="Courses"/>
+                        </button>
+                        <button name="action_view_complaints" type="object" class="oe_stat_button" icon="fa-comments-o">
+                            <field name="complaint_count" widget="statinfo" string="Réclamations"/>
                         </button>
                     </div>
                     <field name="image" widget="image" class="oe_avatar"/>
                     <div class="oe_title"><h1><field name="name" placeholder="Nom du client"/></h1></div>
                     <group>
-                        <group>
+                        <group string="Coordonnées">
                             <field name="phone" widget="phone"/>
                             <field name="email" widget="email"/>
                             <field name="favorite_address"/>
+                            <field name="favorite_zone_id"/>
                         </group>
-                        <group>
+                        <group string="Compte">
+                            <field name="wallet_balance"/>
+                            <field name="loyalty_level" widget="badge" decoration-warning="loyalty_level == 'gold'"
+                                   decoration-info="loyalty_level == 'silver'"/>
+                            <field name="loyalty_points"/>
                             <field name="total_spent"/>
                             <field name="last_ride_date"/>
                         </group>
@@ -53,6 +71,16 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Portefeuille" name="wallet">
+                            <field name="wallet_move_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="move_type"/>
+                                    <field name="note"/>
+                                    <field name="amount" sum="Solde"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -68,13 +96,51 @@
                 <field name="name"/>
                 <field name="phone"/>
                 <field name="email"/>
+                <filter name="gold" string="Fidélité Or" domain="[('loyalty_level', '=', 'gold')]"/>
+                <filter name="silver" string="Fidélité Argent" domain="[('loyalty_level', '=', 'silver')]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="g_level" string="Niveau de fidélité" context="{'group_by': 'loyalty_level'}"/>
+                </group>
             </search>
+        </field>
+    </record>
+
+    <record id="vtc_client_kanban" model="ir.ui.view">
+        <field name="name">vtc.client.kanban</field>
+        <field name="model">vtc.client</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image" widget="image" class="o_kanban_image_fill w-100"
+                                   options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="ms-2">
+                            <div class="d-flex justify-content-between">
+                                <field name="name" class="fw-bold fs-5"/>
+                                <field name="loyalty_level" widget="badge" decoration-warning="loyalty_level == 'gold'"
+                                       decoration-info="loyalty_level == 'silver'"/>
+                            </div>
+                            <field name="phone" class="text-muted"/>
+                            <div><field name="ride_count"/> courses · <field name="total_spent"/> TND</div>
+                            <div class="small text-muted">Portefeuille : <field name="wallet_balance"/> TND</div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
     <record id="action_vtc_client" model="ir.actions.act_window">
         <field name="name">Clients</field>
         <field name="res_model">vtc.client</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajouter un premier client</p>
+            <p>Un nom et un numéro de téléphone suffisent.</p>
+        </field>
     </record>
 </odoo>

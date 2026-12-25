@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vtc_payout_list" model="ir.ui.view">
+        <field name="name">vtc.payout.list</field>
+        <field name="model">vtc.payout</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_pay" type="object" string="Marquer comme réglés" class="btn-primary"/>
+                </header>
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="ride_count"/>
+                <field name="gross_total" sum="Total"/>
+                <field name="commission_total" sum="Total"/>
+                <field name="direction" widget="badge" decoration-info="direction == 'to_driver'"
+                       decoration-warning="direction == 'from_driver'"/>
+                <field name="amount_due" class="fw-bold"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'"
+                       decoration-warning="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vtc_payout_form" model="ir.ui.view">
+        <field name="name">vtc.payout.form</field>
+        <field name="model">vtc.payout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_pay" type="object" string="Marquer comme réglé" class="btn-primary"
+                            invisible="state != 'draft' or not id"
+                            confirm="Confirmer que ce montant a bien été réglé ?"/>
+                    <button name="%(action_report_payout)d" type="action" string="Imprimer le relevé" icon="fa-print"
+                            invisible="not id"/>
+                    <button name="action_load_rides" type="object" string="Actualiser les courses" icon="fa-refresh"
+                            invisible="state != 'draft' or not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Période">
+                            <field name="driver_id" readonly="state == 'paid'" options="{'no_create': True}"/>
+                            <field name="date_from" readonly="state == 'paid'"/>
+                            <field name="date_to" readonly="state == 'paid'"/>
+                            <field name="payment_method" readonly="state == 'paid'"/>
+                            <field name="payment_date" invisible="not payment_date"/>
+                        </group>
+                        <group string="Calcul">
+                            <field name="gross_total"/>
+                            <field name="commission_total"/>
+                            <field name="cash_total"/>
+                            <field name="online_total"/>
+                            <field name="direction" widget="badge" nolabel="1" colspan="2"
+                                   decoration-info="direction == 'to_driver'"
+                                   decoration-warning="direction == 'from_driver'"/>
+                            <label for="amount_due" string="Montant à régler (TND)"/>
+                            <field name="amount_due" nolabel="1" class="fw-bold fs-3"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="id">
+                        Les courses terminées de la période sont ajoutées automatiquement à l'enregistrement.
+                    </p>
+                    <notebook invisible="not id">
+                        <page string="Courses" name="rides">
+                            <field name="ride_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="planned_date"/>
+                                    <field name="client_id"/>
+                                    <field name="payment_method"/>
+                                    <field name="price" sum="Total"/>
+                                    <field name="commission_amount" sum="Total"/>
+                                    <field name="driver_balance" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Comment c'est calculé ?" name="help">
+                            <ul>
+                                <li><b>Carte ou portefeuille :</b> la plateforme a encaissé, elle verse au chauffeur sa part.</li>
+                                <li><b>Espèces :</b> le chauffeur a encaissé, il verse la commission à la plateforme.</li>
+                                <li>Le montant à régler est la différence entre les deux.</li>
+                            </ul>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="vtc_payout_search" model="ir.ui.view">
+        <field name="name">vtc.payout.search</field>
+        <field name="model">vtc.payout</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="driver_id"/>
+                <filter name="draft" string="À régler" domain="[('state', '=', 'draft')]"/>
+                <filter name="paid" string="Réglés" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="date_to" string="Période" date="date_to"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="g_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
+                    <filter name="g_state" string="Statut" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vtc_payout" model="ir.actions.act_window">
+        <field name="name">Versements chauffeurs</field>
+        <field name="res_model">vtc.payout</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun versement</p>
+            <p>Utilisez « Préparer les versements » pour calculer ce qui est dû à chaque chauffeur.</p>
+        </field>
+    </record>
+
+    <record id="vtc_wallet_move_list" model="ir.ui.view">
+        <field name="name">vtc.wallet.move.list</field>
+        <field name="model">vtc.wallet.move</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="client_id"/>
+                <field name="move_type" widget="badge" decoration-success="move_type == 'recharge'"
+                       decoration-info="move_type == 'refund'"/>
+                <field name="note"/>
+                <field name="amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vtc_wallet_move_search" model="ir.ui.view">
+        <field name="name">vtc.wallet.move.search</field>
+        <field name="model">vtc.wallet.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="client_id"/>
+                <field name="note"/>
+                <filter name="recharge" string="Recharges" domain="[('move_type', '=', 'recharge')]"/>
+                <filter name="payment" string="Paiements" domain="[('move_type', '=', 'payment')]"/>
+                <filter name="refund" string="Gestes commerciaux" domain="[('move_type', '=', 'refund')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="g_client" string="Client" context="{'group_by': 'client_id'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by': 'move_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vtc_wallet_move" model="ir.actions.act_window">
+        <field name="name">Mouvements des portefeuilles</field>
+        <field name="res_model">vtc.wallet.move</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun mouvement</p>
+            <p>Rechargez le portefeuille d'un client depuis sa fiche.</p>
+        </field>
+    </record>
+</odoo>

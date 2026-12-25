@@ -3,4 +3,10 @@ from . import category
 from . import vehicle
 from . import driver
 from . import client
+from . import promo
 from . import ride
+from . import wallet
+from . import maintenance
+from . import complaint
+from . import payout
+from . import dashboard

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vtc_promo_list" model="ir.ui.view">
+        <field name="name">vtc.promo.list</field>
+        <field name="model">vtc.promo</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" class="fw-bold"/>
+                <field name="name"/>
+                <field name="discount_type"/>
+                <field name="value"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="usage_count"/>
+                <field name="discount_total"/>
+                <field name="status" widget="badge" decoration-success="status == 'valid'"
+                       decoration-info="status == 'upcoming'" decoration-danger="status in ('expired', 'exhausted')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vtc_promo_form" model="ir.ui.view">
+        <field name="name">vtc.promo.form</field>
+        <field name="model">vtc.promo</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
+                            <field name="usage_count" widget="statinfo" string="Utilisations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="code"/>
+                        <h1><field name="code" placeholder="BIENVENUE"/></h1>
+                        <field name="status" widget="badge" decoration-success="status == 'valid'"
+                               decoration-info="status == 'upcoming'"
+                               decoration-danger="status in ('expired', 'exhausted')"/>
+                    </div>
+                    <group>
+                        <group string="Remise">
+                            <field name="name" placeholder="Offre de bienvenue"/>
+                            <field name="discount_type" widget="radio" options="{'horizontal': true}"/>
+                            <label for="value"/>
+                            <div>
+                                <field name="value" class="oe_inline"/>
+                                <span invisible="discount_type != 'percent'"> %</span>
+                                <span invisible="discount_type != 'fixed'"> TND</span>
+                            </div>
+                            <field name="max_discount" invisible="discount_type != 'percent'"/>
+                            <field name="discount_total"/>
+                        </group>
+                        <group string="Conditions">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="min_price"/>
+                            <field name="usage_limit"/>
+                            <field name="limit_per_client"/>
+                            <field name="category_ids" widget="many2many_tags" placeholder="Toutes"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vtc_promo" model="ir.actions.act_window">
+        <field name="name">Codes promo</field>
+        <field name="res_model">vtc.promo</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer un premier code promo</p>
+            <p>Une remise en % ou en TND, avec des dates et un nombre d'utilisations.</p>
+        </field>
+    </record>
+</odoo>

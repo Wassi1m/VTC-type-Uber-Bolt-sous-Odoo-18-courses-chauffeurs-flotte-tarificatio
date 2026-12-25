@@ -7,6 +7,8 @@
             <list editable="bottom">
                 <field name="name"/>
                 <field name="code"/>
+                <field name="latitude"/>
+                <field name="longitude"/>
                 <field name="online_driver_count"/>
             </list>
         </field>

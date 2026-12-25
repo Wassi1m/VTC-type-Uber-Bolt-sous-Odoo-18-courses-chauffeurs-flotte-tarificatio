@@ -4,16 +4,18 @@
         <field name="name">vtc.vehicle.list</field>
         <field name="model">vtc.vehicle</field>
         <field name="arch" type="xml">
-            <list decoration-success="state == 'available'" decoration-warning="state == 'on_ride'"
-                  decoration-danger="state == 'maintenance'">
+            <list>
                 <field name="plate"/>
                 <field name="brand"/>
                 <field name="model"/>
-                <field name="year"/>
+                <field name="year" options="{'enable_formatting': false}"/>
                 <field name="category_id"/>
                 <field name="driver_id"/>
                 <field name="insurance_expiry" optional="show"/>
                 <field name="inspection_expiry" optional="show"/>
+                <field name="document_status" widget="badge" decoration-success="document_status == 'ok'"
+                       decoration-warning="document_status == 'soon'" decoration-danger="document_status == 'expired'"/>
+                <field name="maintenance_cost" sum="Total" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'available'"
                        decoration-warning="state == 'on_ride'" decoration-danger="state == 'maintenance'"/>
             </list>
@@ -37,6 +39,9 @@
                         <button name="action_view_rides" type="object" class="oe_stat_button" icon="fa-road">
                             <field name="ride_count" widget="statinfo" string="Courses"/>
                         </button>
+                        <button name="action_view_maintenance" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="maintenance_count" widget="statinfo" string="Entretiens"/>
+                        </button>
                     </div>
                     <field name="documents_valid" invisible="1"/>
                     <widget name="web_ribbon" title="Documents expirés" bg_color="text-bg-danger"
@@ -50,7 +55,7 @@
                         <group string="Identification">
                             <field name="brand"/>
                             <field name="model"/>
-                            <field name="year"/>
+                            <field name="year" options="{'enable_formatting': false}"/>
                             <field name="color"/>
                         </group>
                         <group string="Exploitation">
@@ -61,6 +66,13 @@
                         <group string="Documents">
                             <field name="insurance_expiry"/>
                             <field name="inspection_expiry"/>
+                            <field name="document_status" widget="badge" decoration-success="document_status == 'ok'"
+                                   decoration-warning="document_status == 'soon'"
+                                   decoration-danger="document_status == 'expired'"/>
+                        </group>
+                        <group string="Entretien">
+                            <field name="odometer"/>
+                            <field name="maintenance_cost"/>
                         </group>
                     </group>
                     <notebook>
@@ -71,6 +83,17 @@
                                     <field name="client_id"/>
                                     <field name="request_date"/>
                                     <field name="price" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Entretiens" name="maintenance">
+                            <field name="maintenance_ids" readonly="1">
+                                <list>
+                                    <field name="date_planned"/>
+                                    <field name="maintenance_type"/>
+                                    <field name="garage"/>
+                                    <field name="cost" sum="Total"/>
                                     <field name="state" widget="badge"/>
                                 </list>
                             </field>
@@ -86,13 +109,17 @@
         <field name="name">vtc.vehicle.kanban</field>
         <field name="model">vtc.vehicle</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" records_draggable="0">
-                <field name="documents_valid"/>
+            <kanban default_group_by="state" records_draggable="0" quick_create="0" group_create="0"
+                    group_edit="0" group_delete="0">
+                <field name="document_status"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between">
                             <span class="fw-bold"><field name="brand"/> <field name="model"/></span>
-                            <span t-if="!record.documents_valid.raw_value" class="badge text-bg-danger">Documents</span>
+                            <span t-if="record.document_status.raw_value == 'expired'"
+                                  class="badge text-bg-danger">Documents expirés</span>
+                            <span t-if="record.document_status.raw_value == 'soon'"
+                                  class="badge text-bg-warning">Documents à renouveler</span>
                         </div>
                         <field name="plate" class="text-muted"/>
                         <div><field name="category_id"/> — <field name="driver_id"/></div>
@@ -113,6 +140,10 @@
                 <filter name="available" string="Disponibles" domain="[('state','=','available')]"/>
                 <filter name="maintenance" string="En maintenance" domain="[('state','=','maintenance')]"/>
                 <separator/>
+                <filter name="documents" string="Documents à renouveler (30 jours ou expirés)"
+                        domain="['|', ('insurance_expiry', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d')),
+                                 ('inspection_expiry', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
                 <filter name="archived" string="Archivés" domain="[('active','=',False)]"/>
                 <group expand="0" string="Grouper par">
                     <filter name="g_cat" string="Catégorie" context="{'group_by': 'category_id'}"/>
@@ -127,5 +158,9 @@
         <field name="name">Véhicules</field>
         <field name="res_model">vtc.vehicle</field>
         <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajouter un premier véhicule</p>
+            <p>Associez-le à une catégorie de service et à un chauffeur.</p>
+        </field>
     </record>
 </odoo>

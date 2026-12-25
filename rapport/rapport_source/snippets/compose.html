@@ -1,0 +1,25 @@
+<div style="font:8pt DejaVu Sans Mono;color:#555;margin-bottom:2pt">docker-compose.yml — lignes 1 à 25</div><pre><span style="color:#9aa0a6"> 1</span>  <span style="color: #062873; font-weight: bold">services</span>:
+<span style="color:#9aa0a6"> 2</span>  <span style="color: #bbbbbb">  </span><span style="color: #062873; font-weight: bold">odoo-db</span>:
+<span style="color:#9aa0a6"> 3</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">image</span>:<span style="color: #bbbbbb"> </span>postgres:16
+<span style="color:#9aa0a6"> 4</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">container_name</span>:<span style="color: #bbbbbb"> </span>odoo-db
+<span style="color:#9aa0a6"> 5</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">environment</span>:
+<span style="color:#9aa0a6"> 6</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">POSTGRES_DB</span>:<span style="color: #bbbbbb"> </span>postgres
+<span style="color:#9aa0a6"> 7</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">POSTGRES_USER</span>:<span style="color: #bbbbbb"> </span>odoo
+<span style="color:#9aa0a6"> 8</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">POSTGRES_PASSWORD</span>:<span style="color: #bbbbbb"> </span>odoo
+<span style="color:#9aa0a6"> 9</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">volumes</span>:
+<span style="color:#9aa0a6">10</span>  <span style="color: #bbbbbb">      </span>-<span style="color: #bbbbbb"> </span>odoo-db-data:/var/lib/postgresql/data
+<span style="color:#9aa0a6">11</span>  
+<span style="color:#9aa0a6">12</span>  <span style="color: #bbbbbb">  </span><span style="color: #062873; font-weight: bold">odoo</span>:
+<span style="color:#9aa0a6">13</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">image</span>:<span style="color: #bbbbbb"> </span>odoo:18
+<span style="color:#9aa0a6">14</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">container_name</span>:<span style="color: #bbbbbb"> </span>odoo
+<span style="color:#9aa0a6">15</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">depends_on</span>:
+<span style="color:#9aa0a6">16</span>  <span style="color: #bbbbbb">      </span>-<span style="color: #bbbbbb"> </span>odoo-db
+<span style="color:#9aa0a6">17</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">ports</span>:
+<span style="color:#9aa0a6">18</span>  <span style="color: #bbbbbb">      </span>-<span style="color: #bbbbbb"> </span><span style="color: #4070a0">&quot;8069:8069&quot;</span>
+<span style="color:#9aa0a6">19</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">environment</span>:
+<span style="color:#9aa0a6">20</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">HOST</span>:<span style="color: #bbbbbb"> </span>odoo-db
+<span style="color:#9aa0a6">21</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">USER</span>:<span style="color: #bbbbbb"> </span>odoo
+<span style="color:#9aa0a6">22</span>  <span style="color: #bbbbbb">      </span><span style="color: #062873; font-weight: bold">PASSWORD</span>:<span style="color: #bbbbbb"> </span>odoo
+<span style="color:#9aa0a6">23</span>  <span style="color: #bbbbbb">    </span><span style="color: #062873; font-weight: bold">volumes</span>:
+<span style="color:#9aa0a6">24</span>  <span style="color: #bbbbbb">      </span>-<span style="color: #bbbbbb"> </span>odoo-data:/var/lib/odoo
+<span style="color:#9aa0a6">25</span>  <span style="color: #bbbbbb">      </span>-<span style="color: #bbbbbb"> </span>./odoo/addons:/mnt/extra-addons</pre>

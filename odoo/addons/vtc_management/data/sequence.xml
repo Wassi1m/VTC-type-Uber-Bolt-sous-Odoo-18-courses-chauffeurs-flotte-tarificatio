@@ -6,4 +6,22 @@
         <field name="prefix">RIDE/%(year)s/</field>
         <field name="padding">5</field>
     </record>
+    <record id="seq_vtc_payout" model="ir.sequence">
+        <field name="name">Versement chauffeur</field>
+        <field name="code">vtc.payout</field>
+        <field name="prefix">VERS/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_vtc_maintenance" model="ir.sequence">
+        <field name="name">Entretien véhicule</field>
+        <field name="code">vtc.maintenance</field>
+        <field name="prefix">ENT/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_vtc_complaint" model="ir.sequence">
+        <field name="name">Réclamation</field>
+        <field name="code">vtc.complaint</field>
+        <field name="prefix">REC/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
 </odoo>

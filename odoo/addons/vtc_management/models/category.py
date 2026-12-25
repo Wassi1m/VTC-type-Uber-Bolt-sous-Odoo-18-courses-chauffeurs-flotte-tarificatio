@@ -24,7 +24,7 @@ class VtcCategory(models.Model):
     ride_ids = fields.One2many('vtc.ride', 'category_id', 'Courses')
 
     # --- Indicateurs du tableau de bord ---
-    vehicle_count = fields.Integer('Véhicules', compute='_compute_dashboard')
+    vehicle_count = fields.Integer('Nb véhicules', compute='_compute_dashboard')
     available_vehicle_count = fields.Integer('Véhicules disponibles', compute='_compute_dashboard')
     pending_ride_count = fields.Integer('Courses en attente', compute='_compute_dashboard')
     active_ride_count = fields.Integer('Courses en cours', compute='_compute_dashboard')

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_ride_receipt" model="ir.actions.report">
+        <field name="name">Reçu de course</field>
+        <field name="model">vtc.ride</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vtc_management.report_ride_receipt</field>
+        <field name="report_file">vtc_management.report_ride_receipt</field>
+        <field name="print_report_name">'Reçu %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_vtc_ride"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_ride_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ride">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Reçu de course <span t-field="ride.name"/></h2>
+                        <p t-if="ride.state != 'done'" class="text-danger">
+                            Document provisoire : cette course n'est pas terminée.
+                        </p>
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Client</strong><br/>
+                                <span t-field="ride.client_id.name"/><br/>
+                                <span t-field="ride.client_id.phone"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Course</strong><br/>
+                                <span t-field="ride.planned_date" t-options="{'tz_name': 'Africa/Tunis'}"/><br/>
+                                <span t-field="ride.driver_id.name"/>, <span t-field="ride.vehicle_id.display_label"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm mt-4">
+                            <tbody>
+                                <tr><td>Départ</td><td class="text-end"><span t-field="ride.pickup"/></td></tr>
+                                <tr><td>Arrivée</td><td class="text-end"><span t-field="ride.destination"/></td></tr>
+                                <tr>
+                                    <td>Distance et durée</td>
+                                    <td class="text-end"><span t-field="ride.distance_km"/> km, <span t-field="ride.duration_min"/> min</td>
+                                </tr>
+                                <tr>
+                                    <td>Service</td>
+                                    <td class="text-end"><span t-field="ride.category_id.name"/><t t-if="ride.is_night">, tarif de nuit</t></td>
+                                </tr>
+                                <tr t-if="ride.discount_amount">
+                                    <td>Prix avant remise</td>
+                                    <td class="text-end"><span t-field="ride.gross_price"/> TND</td>
+                                </tr>
+                                <tr t-if="ride.discount_amount">
+                                    <td>Remise : <span t-field="ride.discount_label"/></td>
+                                    <td class="text-end">- <span t-field="ride.discount_amount"/> TND</td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end"><span t-field="ride.price"/> TND</td>
+                                </tr>
+                                <tr><td>Paiement</td><td class="text-end"><span t-field="ride.payment_method"/></td></tr>
+                            </tbody>
+                        </table>
+                        <p class="mt-4">Merci d'avoir voyagé avec nous.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

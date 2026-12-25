@@ -1,0 +1,40 @@
+% Page de garde du rapport (même mise en page que les rapports ITBS en LaTeX).
+% Compilation : pdflatex page_de_garde.tex  -> page_de_garde.pdf
+% Puis remplacement de la page 1 du rapport : voir ../README.md ou la commande pdfunite.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\pagestyle{empty}
+
+\begin{document}
+\begin{titlepage}
+  \centering
+  \includegraphics[width=1.9cm]{img/armoiries_tunisie.png}\par
+  \vspace{0.6cm}
+  {\footnotesize
+    République Tunisienne\\
+    Ministère de l'Enseignement Supérieur et de la Recherche Scientifique\\
+    Institut de Technologie et de Business School (ITBS)\par}
+  \vspace{1cm}
+  \includegraphics[width=7.5cm]{img/logo_itbs.png}\par
+  \vspace{1.6cm}
+  {\huge VTC Tunis : gérer une plateforme de type Uber avec Odoo 18\par}
+  \vspace{0.8cm}
+  {\large\itshape Conception, réalisation et évaluation d'un module ERP\\
+    pour une société de transport avec chauffeur\par}
+  \vspace{1.2cm}
+  {\Large\bfseries Rapport de projet\par}
+  \vspace{0.3cm}
+  {\normalsize Module : Progiciels de Gestion Intégrés (ERP)\par}
+  \vspace{1.2cm}
+  {\textbf{Réalisé par :} Wassim \textsc{May} et Omar \textsc{Torki}\par}
+  \vspace{0.9cm}
+  {\textbf{Encadré par :} Mme Dalel Ayed Lakhal\par}
+  \vfill
+  {\large Année universitaire 2026 -- 2027\par}
+\end{titlepage}
+\end{document}

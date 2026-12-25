@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vtc_complaint_list" model="ir.ui.view">
+        <field name="name">vtc.complaint.list</field>
+        <field name="model">vtc.complaint</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="priority" widget="priority" nolabel="1"/>
+                <field name="name"/>
+                <field name="create_date" string="Reçue le"/>
+                <field name="client_id"/>
+                <field name="category"/>
+                <field name="ride_id" optional="show"/>
+                <field name="driver_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-warning="state == 'new'"
+                       decoration-info="state == 'in_progress'" decoration-success="state == 'resolved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vtc_complaint_form" model="ir.ui.view">
+        <field name="name">vtc.complaint.form</field>
+        <field name="model">vtc.complaint</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Prendre en charge" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_resolve" type="object" string="Marquer comme résolue" class="btn-success"
+                            invisible="state != 'in_progress'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1 class="d-flex gap-2"><field name="priority" widget="priority"/><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Problème">
+                            <field name="client_id" readonly="state == 'resolved'"/>
+                            <field name="ride_id" readonly="state == 'resolved'" options="{'no_create': True}"/>
+                            <field name="driver_id" invisible="not driver_id"/>
+                            <field name="category"/>
+                        </group>
+                        <group string="Suivi">
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="create_date" string="Reçue le" invisible="not create_date"/>
+                            <field name="date_resolved" invisible="not date_resolved"/>
+                            <field name="refund_amount" readonly="state == 'resolved'"
+                                   groups="vtc_management.group_vtc_manager"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Que s'est-il passé ?"/>
+                        <field name="resolution" placeholder="Ce qui a été répondu ou décidé"
+                               invisible="state == 'new'" readonly="state == 'resolved'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="vtc_complaint_kanban" model="ir.ui.view">
+        <field name="name">vtc.complaint.kanban</field>
+        <field name="model">vtc.complaint</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" quick_create="0" group_create="0"
+                    group_edit="0" group_delete="0">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="category" class="fw-bold"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <field name="client_id"/>
+                        <div class="text-muted small"><field name="name"/> · <field name="create_date" widget="date"/></div>
+                        <div t-if="record.driver_id.raw_value" class="small">Chauffeur : <field name="driver_id"/></div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="vtc_complaint_search" model="ir.ui.view">
+        <field name="name">vtc.complaint.search</field>
+        <field name="model">vtc.complaint</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="driver_id"/>
+                <filter name="open" string="À traiter" domain="[('state', '!=', 'resolved')]"/>
+                <filter name="mine" string="Mes réclamations" domain="[('user_id', '=', uid)]"/>
+                <filter name="urgent" string="Urgentes" domain="[('priority', '=', '1')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="g_category" string="Motif" context="{'group_by': 'category'}"/>
+                    <filter name="g_driver" string="Chauffeur" context="{'group_by': 'driver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vtc_complaint" model="ir.actions.act_window">
+        <field name="name">Réclamations</field>
+        <field name="res_model">vtc.complaint</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune réclamation</p>
+            <p>Enregistrez ici les problèmes signalés par les clients, puis suivez leur traitement.</p>
+        </field>
+    </record>
+</odoo>

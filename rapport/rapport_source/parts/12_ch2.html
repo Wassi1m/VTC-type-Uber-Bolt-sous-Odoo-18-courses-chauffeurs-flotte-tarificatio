@@ -1,0 +1,125 @@
+@@CHAPTER 2 | État de l'art et étude comparative | Introduction; Concepts de base; Étude de l'existant; Technologies et étude comparative; Analyse critique; Conclusion
+<h2>Introduction</h2>
+<p>Ce chapitre rappelle les notions nécessaires au projet, étudie les solutions déjà disponibles, puis
+compare les approches et les technologies candidates.</p>
+
+<h2>Concepts de base</h2>
+<h3>L'ERP</h3>
+<p>Un ERP (<i>Enterprise Resource Planning</i>), ou progiciel de gestion intégré, réunit dans un même logiciel les
+fonctions de gestion d'une entreprise : ventes, achats, comptabilité, personnel, relation client. Toutes les
+applications partagent une seule base de données. Une information n'est donc saisie qu'une fois, et chaque
+service voit la même valeur.</p>
+<p>Un ERP est modulaire : l'entreprise installe seulement ce dont elle a besoin, et ajoute un module
+spécifique quand son métier n'est pas couvert. C'est le cas du transport avec chauffeur.</p>
+<h3>Odoo et ses modules</h3>
+<p>Odoo est un ERP open source belge, né en 2005 sous le nom de TinyERP et rebaptisé Odoo en 2014. Il existe en
+deux éditions : <b>Community</b>, libre et gratuite sous licence LGPL-3 [[lgpl]], et <b>Enterprise</b>, payante. Nous
+utilisons l'édition Community, version 18 [[odoo]].</p>
+<p>Un module Odoo est un dossier qui contient un manifeste, des modèles Python, des vues XML, des droits
+d'accès et des données [[tuto]]. Il s'ajoute au système sans modifier le code d'Odoo.</p>
+<h3>Modèle, vue et ORM</h3>
+<p>Odoo sépare les données, l'affichage et les actions ({{fig:mvc}}). Le <b>modèle</b> est une classe Python ;
+l'<b>ORM</b> (<i>Object-Relational Mapping</i>) la transforme en table PostgreSQL et écrit les requêtes SQL à la place du
+développeur [[orm]]. La <b>vue</b> est décrite en XML ou, pour les écrans particuliers, par un composant OWL, le
+framework JavaScript d'Odoo [[owl]].</p>
+<figure data-key="mvc"><img src="img/fig_mvc.svg" style="width:100%"><figcaption>Traitement d'une action utilisateur dans Odoo</figcaption></figure>
+<h3>Affectation des courses (dispatch)</h3>
+<p>Le dispatch consiste à choisir, pour chaque demande, le chauffeur à envoyer. Les critères habituels sont la
+proximité, la qualité de service et l'équité entre chauffeurs. Sans position GPS en direct, la proximité
+peut être approchée par un découpage de la ville en zones.</p>
+<p>La distance à vol d'oiseau entre deux points du globe se calcule avec la formule de Haversine [[haversine]].
+Nous l'utilisons pour estimer la longueur d'un trajet entre deux zones.</p>
+
+<h2>Étude de l'existant</h2>
+<h3>Description de l'existant</h3>
+<p>Quatre familles de solutions couvrent aujourd'hui tout ou partie du besoin :</p>
+<ul>
+<li><b>la centrale de taxis traditionnelle :</b> un opérateur reçoit les appels, note la demande et contacte un chauffeur par radio ou par téléphone ; les papiers des véhicules sont suivis sur registre ou sur tableur ;</li>
+<li><b>Uber et Bolt :</b> commande sur mobile, position en temps réel, prix annoncé à l'avance, paiement intégré et notation ;</li>
+<li><b>inDrive :</b> même principe, mais le prix est négocié entre le client et les chauffeurs ;</li>
+<li><b>le module Flotte d'Odoo :</b> suivi des véhicules d'une entreprise, de leurs contrats, de leurs coûts et de leurs entretiens [[fleet]].</li>
+</ul>
+<h3>Critique de l'existant</h3>
+<div class="tbl" data-cap="Comparaison des solutions existantes" data-key="existant">
+<table style="font-size:9pt">
+<tr><th style="width:21%">Critère</th><th>Centrale traditionnelle</th><th>Uber, Bolt</th><th>inDrive</th><th>Odoo Flotte</th><th>Notre solution</th></tr>
+<tr><td>Cycle de vie des courses</td><td class="ko">Non</td><td class="ok">Oui</td><td class="ok">Oui</td><td class="ko">Non</td><td class="ok">Oui</td></tr>
+<tr><td>Prix automatique</td><td class="ko">Non</td><td class="ok">Oui</td><td class="part">Négocié</td><td class="ko">Non</td><td class="ok">Oui</td></tr>
+<tr><td>Affectation automatique</td><td class="ko">Non</td><td class="ok">Oui</td><td class="part">Par enchères</td><td class="ko">Non</td><td class="ok">Oui</td></tr>
+<tr><td>Position GPS en direct</td><td class="ko">Non</td><td class="ok">Oui</td><td class="ok">Oui</td><td class="ko">Non</td><td class="ko">Non (zones)</td></tr>
+<tr><td>Contrôle des documents</td><td class="part">Manuel</td><td class="ok">Oui</td><td class="ok">Oui</td><td class="part">Partiel</td><td class="ok">Oui</td></tr>
+<tr><td>Entretien des véhicules</td><td class="part">Manuel</td><td class="ko">Non</td><td class="ko">Non</td><td class="ok">Oui</td><td class="ok">Oui</td></tr>
+<tr><td>Modifiable par l'exploitant</td><td class="part">Sans objet</td><td class="ko">Non</td><td class="ko">Non</td><td class="ok">Oui</td><td class="ok">Oui</td></tr>
+<tr><td>Lié à un ERP</td><td class="ko">Non</td><td class="ko">Non</td><td class="ko">Non</td><td class="ok">Oui</td><td class="ok">Oui</td></tr>
+<tr><td>Coût de licence</td><td>Faible</td><td>Commission</td><td>Commission</td><td>Libre</td><td>Libre (LGPL-3)</td></tr>
+</table></div>
+<p>Les applications grand public sont riches mais fermées : l'exploitant ne peut ni changer leurs règles, ni
+les relier à sa gestion, et il paie une commission sur chaque course. À l'inverse, le module Flotte d'Odoo est
+ouvert, mais il ignore les notions de course, de client et d'affectation. Aucune solution ne donne à une
+petite société locale un outil complet qui lui appartienne.</p>
+<h3>Solution proposée</h3>
+<p>Nous reprenons les principes qui ont fait le succès des grandes plateformes (prix connu d'avance, affectation
+automatique, notation, portefeuille) et nous les intégrons dans un module Odoo. L'exploitant garde ses données,
+fixe ses tarifs et peut ajouter plus tard la facturation ou la comptabilité d'Odoo.</p>
+
+<h2>Technologies et étude comparative</h2>
+<h3>Approche de réalisation</h3>
+<div class="tbl" data-cap="Comparaison des approches de réalisation" data-key="approches">
+<table>
+<tr><th style="width:25%">Critère</th><th>Tableur partagé</th><th>Application sur mesure</th><th>Module Odoo</th></tr>
+<tr><td>Comptes, droits, historique</td><td>Limités</td><td>À développer</td><td>Fournis</td></tr>
+<tr><td>Écrans et recherches</td><td>Une grille</td><td>À développer</td><td>Décrits en XML</td></tr>
+<tr><td>Règles et contrôles</td><td>Fragiles</td><td>À développer</td><td>Contraintes Python et SQL</td></tr>
+<tr><td>Documents PDF</td><td>Manuels</td><td>À développer</td><td>Moteur QWeb fourni</td></tr>
+<tr><td>Lien avec la comptabilité</td><td>Export manuel</td><td>À développer</td><td>Même base de données</td></tr>
+<tr><td>Liberté de l'interface</td><td>Faible</td><td>Totale</td><td>Bonne (vues et OWL)</td></tr>
+</table></div>
+<p><b>Choix :</b> un module Odoo, car le socle technique est déjà fourni et notre travail se concentre sur le
+métier du transport.</p>
+
+<h3>Choix de l'ERP</h3>
+<div class="tbl" data-cap="Comparaison de quelques ERP" data-key="erp">
+<table>
+<tr><th style="width:18%">Critère</th><th>Odoo Community</th><th>ERPNext</th><th>Dolibarr</th><th>SAP S/4HANA</th></tr>
+<tr><td>Licence</td><td>LGPL-3</td><td>GPL-3</td><td>GPL-3</td><td>Propriétaire</td></tr>
+<tr><td>Technologies</td><td>Python, PostgreSQL, JavaScript (OWL)</td><td>Python (Frappe), MariaDB</td><td>PHP, MySQL ou MariaDB</td><td>ABAP, SAP HANA</td></tr>
+<tr><td>Public visé</td><td>De la petite à la grande entreprise</td><td>Petite et moyenne entreprise</td><td>Très petite et petite entreprise</td><td>Grande entreprise</td></tr>
+<tr><td>Module spécifique</td><td>Très bien outillé</td><td>Bien outillé</td><td>Possible</td><td>Possible, coûteux</td></tr>
+</table></div>
+<p><b>Choix :</b> Odoo Community, pour sa licence libre, son langage (Python), la qualité de ses vues et parce qu'il
+est l'ERP étudié dans le module. ERPNext serait une alternative proche ; Dolibarr [[dolibarr]] est plus simple mais
+moins adapté à des écrans métier interactifs.</p>
+
+<h3>Déploiement</h3>
+<div class="tbl" data-cap="Comparaison des modes de déploiement d'Odoo" data-key="deploiements">
+<table>
+<tr><th style="width:27%">Critère</th><th>Docker Compose</th><th>Installation directe</th><th>Odoo Online</th><th>Odoo.sh</th></tr>
+<tr><td>Accepte notre module</td><td class="ok">Oui</td><td class="ok">Oui</td><td class="ko">Non</td><td class="ok">Oui</td></tr>
+<tr><td>Fonctionne en local</td><td class="ok">Oui</td><td class="ok">Oui</td><td class="ko">Non</td><td class="ko">Non</td></tr>
+<tr><td>Identique sur chaque poste</td><td class="ok">Oui</td><td class="part">Selon le système</td><td>Sans objet</td><td>Sans objet</td></tr>
+<tr><td>Coût</td><td>Gratuit</td><td>Gratuit</td><td>Abonnement</td><td>Abonnement</td></tr>
+</table></div>
+<p><b>Choix :</b> Docker Compose [[compose]], avec les images officielles d'Odoo [[hub]] et de PostgreSQL [[pg]]. Odoo
+Online n'accepte pas de module spécifique [[online]] et Odoo.sh demande un abonnement [[odoosh]].</p>
+
+<h2>Analyse critique</h2>
+<p>La solution retenue est un module Odoo 18 Community, avec PostgreSQL pour les données et Docker Compose pour
+le déploiement.</p>
+<p><b>Points forts :</b></p>
+<ul>
+<li>aucun coût de licence, et un code que l'exploitant peut modifier ;</li>
+<li>authentification, droits, historique et moteur PDF déjà fournis par Odoo ;</li>
+<li>interface web utilisable sur ordinateur et sur tablette, sans installation ;</li>
+<li>ouverture vers les autres applications d'Odoo : facturation, comptabilité, ressources humaines.</li>
+</ul>
+<p><b>Limites :</b></p>
+<ul>
+<li>pas de position GPS en direct : la proximité est approchée par zone ;</li>
+<li>pas d'application mobile pour le client et le chauffeur : l'opérateur saisit les demandes ;</li>
+<li>chaque version majeure d'Odoo peut demander une adaptation du module.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>L'étude justifie le choix d'un module Odoo : il couvre le métier du transport à la demande, que les outils
+de gestion ignorent, sans la dépendance qu'imposent les plateformes fermées. Le chapitre suivant précise les
+besoins auxquels il doit répondre.</p>

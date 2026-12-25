@@ -9,10 +9,13 @@
                 <field name="phone"/>
                 <field name="zone_id"/>
                 <field name="license_expiry" optional="hide"/>
+                <field name="license_status" widget="badge" decoration-success="license_status == 'ok'"
+                       decoration-warning="license_status == 'soon'" decoration-danger="license_status == 'expired'"/>
                 <field name="ride_count"/>
                 <field name="rating"/>
                 <field name="total_revenue" sum="Total"/>
-                <field name="driver_earnings" sum="Total"/>
+                <field name="driver_earnings" sum="Total" optional="hide"/>
+                <field name="balance_due" sum="Total" groups="vtc_management.group_vtc_manager"/>
                 <field name="state" widget="badge" decoration-success="state == 'online'"
                        decoration-info="state == 'busy'" decoration-danger="state == 'suspended'"/>
             </list>
@@ -43,12 +46,20 @@
                             <field name="ride_count" widget="statinfo" string="Courses"/>
                         </button>
                         <button class="oe_stat_button" icon="fa-star" disabled="1">
-                            <field name="rating" widget="statinfo" string="Note"/>
+                            <field name="rating" widget="statinfo" string="Note sur 5"/>
+                        </button>
+                        <button name="action_view_complaints" type="object" class="oe_stat_button" icon="fa-comments-o">
+                            <field name="complaint_count" widget="statinfo" string="Réclamations"/>
+                        </button>
+                        <button name="action_view_payouts" type="object" class="oe_stat_button" icon="fa-money"
+                                groups="vtc_management.group_vtc_manager">
+                            <field name="balance_due" widget="statinfo" string="Solde (TND)"/>
                         </button>
                     </div>
                     <field name="license_valid" invisible="1"/>
+                    <field name="id" invisible="1"/>
                     <widget name="web_ribbon" title="Permis expiré" bg_color="text-bg-danger"
-                            invisible="license_valid"/>
+                            invisible="license_valid or not id"/>
                     <field name="image" widget="image" class="oe_avatar"/>
                     <div class="oe_title"><h1><field name="name" placeholder="Nom du chauffeur"/></h1></div>
                     <group>
@@ -61,6 +72,9 @@
                         <group string="Permis de conduire">
                             <field name="license_number"/>
                             <field name="license_expiry"/>
+                            <field name="license_status" widget="badge" decoration-success="license_status == 'ok'"
+                                   decoration-warning="license_status == 'soon'"
+                                   decoration-danger="license_status == 'expired'"/>
                         </group>
                         <group string="Performance">
                             <field name="total_revenue"/>
@@ -108,6 +122,7 @@
         <field name="arch" type="xml">
             <kanban>
                 <field name="state"/>
+                <field name="license_status"/>
                 <templates>
                     <t t-name="card" class="flex-row">
                         <aside class="o_kanban_aside_full">
@@ -121,6 +136,17 @@
                             <field name="state" widget="badge" class="mt-1"
                                    decoration-success="state == 'online'" decoration-info="state == 'busy'"
                                    decoration-danger="state == 'suspended'"/>
+                            <div t-if="record.license_status.raw_value != 'ok'" class="mt-1">
+                                <span t-if="record.license_status.raw_value == 'expired'"
+                                      class="badge text-bg-danger">Permis expiré</span>
+                                <span t-else="" class="badge text-bg-warning">Permis à renouveler</span>
+                            </div>
+                            <div class="mt-2">
+                                <button name="action_go_online" type="object" class="btn btn-primary btn-sm"
+                                        invisible="state != 'offline' or license_status == 'expired'">Mettre en ligne</button>
+                                <button name="action_go_offline" type="object" class="btn btn-secondary btn-sm"
+                                        invisible="state != 'online'">Mettre hors ligne</button>
+                            </div>
                         </main>
                     </t>
                 </templates>
@@ -139,6 +165,12 @@
                 <filter name="online" string="En ligne" domain="[('state','=','online')]"/>
                 <filter name="busy" string="En course" domain="[('state','=','busy')]"/>
                 <filter name="suspended" string="Suspendus" domain="[('state','=','suspended')]"/>
+                <separator/>
+                <filter name="license_soon" string="Permis à renouveler (30 jours ou expiré)"
+                        domain="['|', ('license_expiry', '=', False),
+                                 ('license_expiry', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Grouper par">
                     <filter name="g_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
                     <filter name="g_state" string="Statut" context="{'group_by': 'state'}"/>
@@ -150,6 +182,10 @@
     <record id="action_vtc_driver" model="ir.actions.act_window">
         <field name="name">Chauffeurs</field>
         <field name="res_model">vtc.driver</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajouter un premier chauffeur</p>
+            <p>Renseignez son permis et son véhicule pour pouvoir le mettre en ligne.</p>
+        </field>
     </record>
 </odoo>

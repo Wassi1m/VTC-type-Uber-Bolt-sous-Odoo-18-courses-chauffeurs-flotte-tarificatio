@@ -1,0 +1,98 @@
+@@SECTION Introduction générale
+<p>Commander une course depuis son téléphone, connaître le prix avant de partir et voir arriver un
+chauffeur choisi automatiquement : des plateformes comme Uber ou Bolt ont rendu ce service ordinaire.
+Derrière l'application du client se trouve pourtant un travail de gestion important. Il faut suivre des
+véhicules et leurs papiers, des chauffeurs et leurs disponibilités, des clients, des tarifs, des paiements et
+des commissions.</p>
+<p>Une petite société de taxi ou de VTC tunisienne fait souvent ce travail avec un téléphone, un cahier et un
+tableur. L'information est dispersée, le prix dépend de la personne qui répond, et rien n'empêche d'envoyer
+un véhicule dont l'assurance a expiré.</p>
+<p>C'est dans ce cadre que s'inscrit notre projet. Il consiste à construire un module pour l'ERP Odoo 18,
+nommé <code>vtc_management</code>, qui gère une plateforme de transport de type Uber : de la demande du client
+jusqu'au versement du chauffeur. Le module calcule les prix, choisit le meilleur chauffeur disponible,
+contrôle les documents, encaisse, récompense les clients fidèles et présente l'activité sur un tableau de bord.
+Nous en avons ensuite vérifié les règles par des tests automatisés et mesuré les performances.</p>
+<p>Ce rapport est organisé en six chapitres :</p>
+<ul>
+<li>le <b>premier chapitre</b> présente le cadre général du projet, sa problématique, ses objectifs et la méthodologie adoptée ;</li>
+<li>le <b>deuxième chapitre</b> rappelle les notions d'ERP, étudie les solutions existantes et compare les technologies possibles ;</li>
+<li>le <b>troisième chapitre</b> spécifie les acteurs, les besoins fonctionnels et non fonctionnels et les cas d'utilisation ;</li>
+<li>le <b>quatrième chapitre</b> détaille la conception : architecture, diagrammes UML, règles de gestion et algorithmes ;</li>
+<li>le <b>cinquième chapitre</b> décrit la réalisation, illustrée par des extraits de code et des captures d'écran ;</li>
+<li>le <b>sixième chapitre</b> présente les tests, les mesures de performance et l'estimation du gain pour l'exploitant.</li>
+</ul>
+<p>Une conclusion générale résume les résultats obtenus et ouvre des perspectives d'évolution.</p>
+
+@@CHAPTER 1 | Cadre général du projet | Introduction; Présentation du projet; Contexte du projet; Problématique; Objectifs du projet; Méthodologie de travail; Conclusion
+<h2>Introduction</h2>
+<p>Ce chapitre situe notre projet : son cadre académique, le contexte du transport avec chauffeur, la
+problématique traitée, les objectifs fixés et la démarche suivie.</p>
+
+<h2>Présentation du projet</h2>
+<p>Ce projet est réalisé dans le cadre du module Progiciels de Gestion Intégrés (ERP) de notre formation de
+3<sup>e</sup> cycle à l'IT Business School (ITBS). Il s'intitule : <i>« Conception, réalisation et évaluation d'un
+module Odoo 18 pour une plateforme de transport avec chauffeur »</i>.</p>
+<p>Le cas d'étude est une société fictive, <b>VTC Démo</b>, qui exploite une vingtaine de véhicules dans le Grand
+Tunis. Neuf zones sont couvertes : Tunis Centre, Les Berges du Lac, La Marsa, Carthage, Ariana, El Menzah,
+Ben Arous, La Manouba et l'aéroport Tunis-Carthage. Trois catégories de service sont proposées : Eco, Confort
+et Van.</p>
+
+<h2>Contexte du projet</h2>
+<p>Un VTC est une voiture de transport avec chauffeur commandée à l'avance, dont le prix suit une grille connue.
+La plateforme joue le rôle d'intermédiaire entre trois parties : le client, le chauffeur et l'exploitant
+({{fig:principe}}). Elle annonce le prix, choisit le chauffeur, suit la course et prélève une commission.</p>
+<figure data-key="principe"><img src="img/fig_principe.svg" style="width:100%"><figcaption>Principe d'une plateforme de transport avec chauffeur</figcaption></figure>
+<p>En Tunisie, les taxis individuels assurent l'essentiel du transport urbain de personnes, et des applications
+comme Bolt ou inDrive ont habitué le public à commander une course en ligne. Les sociétés locales qui
+possèdent une flotte n'ont pas accès aux outils internes de ces plateformes. Elles ont besoin d'un logiciel
+de gestion qui leur appartienne et qu'elles puissent adapter.</p>
+
+<h2>Problématique</h2>
+<p>Un exploitant qui gère sa flotte par téléphone et sur tableur rencontre cinq difficultés :</p>
+<ul>
+<li><b>information dispersée :</b> véhicules, chauffeurs, clients et courses sont notés sur des supports différents ;</li>
+<li><b>affectation manuelle :</b> l'opérateur doit deviner quel chauffeur est libre et proche, pendant que le client attend ;</li>
+<li><b>prix variables :</b> sans règle automatique, le tarif minimum et la majoration de nuit sont appliqués de façon inégale ;</li>
+<li><b>contrôles oubliés :</b> un permis, une assurance ou une visite technique peut expirer sans que personne ne le voie ;</li>
+<li><b>comptes difficiles :</b> partager chaque recette entre la société et le chauffeur demande de tout recalculer à la main.</li>
+</ul>
+<div class="question">Comment fournir à une société de transport avec chauffeur un outil unique, simple à utiliser et
+fiable, qui automatise le prix, l'affectation, les contrôles et les comptes, et quels gains peut-elle en
+attendre ?</div>
+
+<h2>Objectifs du projet</h2>
+<ol>
+<li>Réunir dans une seule application les véhicules, les chauffeurs, les clients, les courses et les paiements.</li>
+<li>Calculer le prix d'une course automatiquement et de la même façon pour tous les clients.</li>
+<li>Affecter en un clic le meilleur chauffeur disponible, et prendre en charge les réservations à l'avance.</li>
+<li>Bloquer toute course non conforme : permis, assurance, visite technique, nombre de places.</li>
+<li>Fidéliser les clients : niveaux de remise, portefeuille, codes promo et suivi des réclamations.</li>
+<li>Calculer les versements des chauffeurs et produire les documents PDF.</li>
+<li>Donner à l'exploitant un tableau de bord en direct et des analyses.</li>
+<li>Évaluer la solution : tests automatisés, temps de réponse, tenue en charge et temps gagné.</li>
+</ol>
+
+<h2>Méthodologie de travail</h2>
+<p>Nous avons suivi une démarche itérative inspirée de Scrum [[scrum]], adaptée à une équipe de deux personnes.
+Chaque étape a produit une version installable du module :</p>
+<ol>
+<li><b>Étude :</b> analyse du besoin, étude des solutions existantes et choix d'Odoo.</li>
+<li><b>Infrastructure :</b> Odoo 18 et PostgreSQL 16 dans Docker Compose.</li>
+<li><b>Conception :</b> diagrammes UML [[uml]], modèle de données et règles de gestion.</li>
+<li><b>Sprint 1 :</b> zones, catégories, tarifs, véhicules et chauffeurs.</li>
+<li><b>Sprint 2 :</b> clients et cycle de vie des courses.</li>
+<li><b>Sprint 3 :</b> affectation automatique, droits d'accès et premiers tests.</li>
+<li><b>Sprint 4 :</b> version 2 avec réservations, fidélité, portefeuille, réclamations, entretien, versements et nouveau tableau de bord, puis campagne de mesures.</li>
+</ol>
+<p>La {{fig:pipeline}} présente le parcours complet d'une course dans la solution. Elle sert de fil conducteur à
+ce rapport.</p>
+<figure data-key="pipeline"><img src="img/fig_pipeline.svg" style="width:100%"><figcaption>Parcours d'une course dans le module VTC</figcaption></figure>
+<p>La {{fig:gantt}} résume le déroulement du projet. Les losanges marquent les versions du module : trois
+sont enregistrées dans le dépôt Git (25 octobre, 7 novembre et 1<sup>er</sup> décembre), la quatrième est la version
+2.0 décrite dans ce rapport.</p>
+<figure data-key="gantt"><img src="img/fig_gantt.svg" style="width:100%"><figcaption>Planning de réalisation du projet</figcaption></figure>
+
+<h2>Conclusion</h2>
+<p>Ce chapitre a posé le cadre du projet : une société de transport a besoin d'un outil unique pour
+automatiser son exploitation. Le chapitre suivant étudie les solutions existantes et justifie le choix d'un
+module Odoo.</p>

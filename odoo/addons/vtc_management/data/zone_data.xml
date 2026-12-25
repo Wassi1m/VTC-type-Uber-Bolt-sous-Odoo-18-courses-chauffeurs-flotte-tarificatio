@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="zone_tunis_centre" model="vtc.zone"><field name="name">Tunis Centre</field><field name="code">TUN</field></record>
-    <record id="zone_lac" model="vtc.zone"><field name="name">Les Berges du Lac</field><field name="code">LAC</field></record>
-    <record id="zone_marsa" model="vtc.zone"><field name="name">La Marsa</field><field name="code">MRS</field></record>
-    <record id="zone_carthage" model="vtc.zone"><field name="name">Carthage</field><field name="code">CAR</field></record>
-    <record id="zone_ariana" model="vtc.zone"><field name="name">Ariana</field><field name="code">ARI</field></record>
-    <record id="zone_menzah" model="vtc.zone"><field name="name">El Menzah</field><field name="code">MNZ</field></record>
-    <record id="zone_ben_arous" model="vtc.zone"><field name="name">Ben Arous</field><field name="code">BAR</field></record>
-    <record id="zone_manouba" model="vtc.zone"><field name="name">La Manouba</field><field name="code">MAN</field></record>
-    <record id="zone_aeroport" model="vtc.zone"><field name="name">Aéroport Tunis-Carthage</field><field name="code">TUN-A</field></record>
+    <record id="zone_tunis_centre" model="vtc.zone"><field name="name">Tunis Centre</field><field name="code">TUN</field><field name="latitude">36.8008</field><field name="longitude">10.18</field></record>
+    <record id="zone_lac" model="vtc.zone"><field name="name">Les Berges du Lac</field><field name="code">LAC</field><field name="latitude">36.838</field><field name="longitude">10.24</field></record>
+    <record id="zone_marsa" model="vtc.zone"><field name="name">La Marsa</field><field name="code">MRS</field><field name="latitude">36.878</field><field name="longitude">10.324</field></record>
+    <record id="zone_carthage" model="vtc.zone"><field name="name">Carthage</field><field name="code">CAR</field><field name="latitude">36.854</field><field name="longitude">10.33</field></record>
+    <record id="zone_ariana" model="vtc.zone"><field name="name">Ariana</field><field name="code">ARI</field><field name="latitude">36.8625</field><field name="longitude">10.1956</field></record>
+    <record id="zone_menzah" model="vtc.zone"><field name="name">El Menzah</field><field name="code">MNZ</field><field name="latitude">36.84</field><field name="longitude">10.175</field></record>
+    <record id="zone_ben_arous" model="vtc.zone"><field name="name">Ben Arous</field><field name="code">BAR</field><field name="latitude">36.753</field><field name="longitude">10.222</field></record>
+    <record id="zone_manouba" model="vtc.zone"><field name="name">La Manouba</field><field name="code">MAN</field><field name="latitude">36.808</field><field name="longitude">10.097</field></record>
+    <record id="zone_aeroport" model="vtc.zone"><field name="name">Aéroport Tunis-Carthage</field><field name="code">TUN-A</field><field name="latitude">36.851</field><field name="longitude">10.227</field></record>
 </odoo>

@@ -10,8 +10,8 @@ DAY = datetime(2026, 1, 15, 11, 0)      # 12h00 à Tunis
 NIGHT = datetime(2026, 1, 15, 22, 30)   # 23h30 à Tunis
 
 
-@tagged('post_install', '-at_install', 'vtc')
-class TestVtc(TransactionCase):
+class VtcCommon(TransactionCase):
+    """Jeu de données partagé par les tests du module."""
 
     @classmethod
     def setUpClass(cls):
@@ -50,6 +50,10 @@ class TestVtc(TransactionCase):
         vals.update(kw)
         return self.env['vtc.ride'].create(vals)
 
+
+@tagged('post_install', '-at_install', 'vtc')
+class TestVtc(VtcCommon):
+
     # ---------------- Tarification ----------------
     def test_01_price_day(self):
         """prix = 1 + 10 x 0,7 + 20 x 0,1 = 10 TND."""
@@ -70,6 +74,7 @@ class TestVtc(TransactionCase):
 
     def test_04_tariff_change_keeps_history(self):
         ride = self._ride()
+        self.env.flush_all()        # la course est enregistrée avant le changement de tarif
         self.eco.price_per_km = 2.0
         self.assertAlmostEqual(ride.price, 10.0, msg="Le prix d'une course existante ne doit pas changer")
 

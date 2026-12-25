@@ -11,3 +11,16 @@ access_vtc_client_operator,vtc.client operator,model_vtc_client,group_vtc_operat
 access_vtc_client_manager,vtc.client manager,model_vtc_client,group_vtc_manager,1,1,1,1
 access_vtc_ride_operator,vtc.ride operator,model_vtc_ride,group_vtc_operator,1,1,1,0
 access_vtc_ride_manager,vtc.ride manager,model_vtc_ride,group_vtc_manager,1,1,1,1
+access_vtc_promo_operator,vtc.promo operator,model_vtc_promo,group_vtc_operator,1,0,0,0
+access_vtc_promo_manager,vtc.promo manager,model_vtc_promo,group_vtc_manager,1,1,1,1
+access_vtc_wallet_move_operator,vtc.wallet.move operator,model_vtc_wallet_move,group_vtc_operator,1,0,1,0
+access_vtc_maintenance_operator,vtc.maintenance operator,model_vtc_maintenance,group_vtc_operator,1,1,1,0
+access_vtc_maintenance_manager,vtc.maintenance manager,model_vtc_maintenance,group_vtc_manager,1,1,1,1
+access_vtc_complaint_operator,vtc.complaint operator,model_vtc_complaint,group_vtc_operator,1,1,1,0
+access_vtc_complaint_manager,vtc.complaint manager,model_vtc_complaint,group_vtc_manager,1,1,1,1
+access_vtc_payout_manager,vtc.payout manager,model_vtc_payout,group_vtc_manager,1,1,1,1
+access_vtc_cancel_wizard,vtc.cancel.wizard,model_vtc_cancel_wizard,group_vtc_operator,1,1,1,1
+access_vtc_wallet_recharge,vtc.wallet.recharge,model_vtc_wallet_recharge,group_vtc_operator,1,1,1,1
+access_vtc_fare_estimate,vtc.fare.estimate,model_vtc_fare_estimate,group_vtc_operator,1,1,1,1
+access_vtc_fare_estimate_line,vtc.fare.estimate.line,model_vtc_fare_estimate_line,group_vtc_operator,1,1,1,1
+access_vtc_payout_generate,vtc.payout.generate,model_vtc_payout_generate,group_vtc_manager,1,1,1,1

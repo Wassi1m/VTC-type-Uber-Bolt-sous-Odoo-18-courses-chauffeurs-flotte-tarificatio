@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_payout" model="ir.actions.report">
+        <field name="name">Relevé de versement</field>
+        <field name="model">vtc.payout</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">vtc_management.report_payout</field>
+        <field name="report_file">vtc_management.report_payout</field>
+        <field name="print_report_name">'Relevé %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_vtc_payout"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('group_vtc_manager'))]"/>
+    </record>
+
+    <template id="report_payout">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="payout">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Relevé de versement <span t-field="payout.name"/></h2>
+                        <p>
+                            Chauffeur : <strong t-field="payout.driver_id.name"/><br/>
+                            Période : du <span t-field="payout.date_from"/> au <span t-field="payout.date_to"/><br/>
+                            Statut : <span t-field="payout.state"/><t t-if="payout.payment_date"> le <span t-field="payout.payment_date"/></t>
+                        </p>
+                        <table class="table table-sm mt-3">
+                            <thead>
+                                <tr>
+                                    <th>Course</th><th>Date</th><th>Paiement</th>
+                                    <th class="text-end">Prix</th><th class="text-end">Commission</th><th class="text-end">Solde</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="payout.ride_ids.sorted('planned_date')" t-as="ride">
+                                    <td><span t-field="ride.name"/></td>
+                                    <td><span t-field="ride.planned_date" t-options="{'tz_name': 'Africa/Tunis', 'hide_seconds': True}"/></td>
+                                    <td><span t-field="ride.payment_method"/></td>
+                                    <td class="text-end"><span t-field="ride.price"/></td>
+                                    <td class="text-end"><span t-field="ride.commission_amount"/></td>
+                                    <td class="text-end"><span t-field="ride.driver_balance"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="3">Total (<span t-field="payout.ride_count"/> courses)</td>
+                                    <td class="text-end"><span t-field="payout.gross_total"/></td>
+                                    <td class="text-end"><span t-field="payout.commission_total"/></td>
+                                    <td class="text-end"><span t-field="payout.net_amount"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4 class="mt-4">
+                            <span t-field="payout.direction"/> : <span t-field="payout.amount_due"/> TND
+                        </h4>
+                        <p class="text-muted">
+                            Montants en TND. Pour une course payée en espèces, le chauffeur doit la commission ;
+                            pour une course payée par carte ou portefeuille, la plateforme lui verse sa part.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
