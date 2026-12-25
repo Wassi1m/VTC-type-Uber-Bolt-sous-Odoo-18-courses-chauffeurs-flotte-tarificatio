@@ -2,6 +2,7 @@
 """Extraits de code colorés (Pygments) tirés des vrais fichiers du projet."""
 import html
 import os
+import textwrap
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -20,14 +21,16 @@ def snip(name, path, start, end, lang="python"):
     lines = open(os.path.join(PROJECT, path), encoding="utf-8").read().split("\n")
     first = next(i for i, l in enumerate(lines, 1) if start in l)
     last = next(i for i, l in enumerate(lines, 1) if i >= first and end in l)
-    code = "\n".join(lines[first - 1:last])
+    code = textwrap.dedent("\n".join(lines[first - 1:last]))
     hl = highlight(code, get_lexer_by_name(lang, stripnl=False), FMT).rstrip("\n").split("\n")
     w = len(str(last))
     body = "\n".join(f'<span style="color:#9aa0a6">{str(first + i).rjust(w)}</span>  {l}' for i, l in enumerate(hl))
     short = path.replace(MOD, "")
     head = f'<div style="font:8pt DejaVu Sans Mono;color:#555;margin-bottom:2pt">{html.escape(short)} — lignes {first} à {last}</div>'
     with open(os.path.join(OUT, name + ".html"), "w", encoding="utf-8") as f:
-        f.write(head + "<pre>" + body + "</pre>")
+        longest = max(len(l) for l in code.split("\n")) + w + 2
+        size = max(6.4, min(7.9, round(440 / (longest * 0.602), 2)))
+        f.write(f'{head}<pre style="font-size:{size}pt">{body}</pre>')
 
 
 snip("compose", "docker-compose.yml", "services:", "./odoo/addons", "yaml")
@@ -42,6 +45,4 @@ snip("amounts", MOD + "models/ride.py", "@api.depends('price', 'commission_rate'
 snip("security", MOD + "security/vtc_security.xml", '<record id="group_vtc_operator"', 'base.user_admin', "xml")
 snip("test_night", MOD + "tests/test_vtc_features.py", "def test_50_booking", "assertAlmostEqual(ride.price")
 snip("owl", MOD + "static/src/dashboard/dashboard.js", "async load()", "this.state.data = data;", "javascript")
-snip("manifest", MOD + "__manifest__.py", "'depends'", "'installable'")
-snip("dashboard_py", MOD + "models/dashboard.py", "def get_data", "'drivers': self._get_top_drivers")
 print("extraits générés :", len(os.listdir(OUT)))

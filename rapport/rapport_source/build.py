@@ -47,6 +47,10 @@ def strip_tags(s):
 def main():
     parts = sorted(glob.glob(os.path.join(HERE, "parts", "*.html")))
     src = "\n".join(open(p, encoding="utf-8").read() for p in parts)
+    # espaces insécables autour des guillemets et avant la ponctuation double
+    src = src.replace("« ", "«\u00a0").replace(" »", "\u00a0»")
+    src = re.sub(r"(?<=[\w»)>]) (?=[;:?!](?:\s|<))", "\u00a0", src)
+    src = re.sub(r"(?<=\d) (?=(?:h|TND|km|min|ms|%)\b|%)", "\u00a0", src)
     # Valeurs mesurées (chapitre 6, conclusion, résumé) : @@V:cle@@
     import json
     vals_path = os.path.join(HERE, "values.json")

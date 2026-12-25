@@ -35,18 +35,18 @@ demandée le jour mais prévue la nuit doit être facturée au tarif de nuit.</p
 <div><b>0</b><span>erreur JavaScript sur 25 écrans</span></div>
 </div>
 <div class="tbl" data-cap="Principaux cas de test automatisés" data-key="tests">
-<table>
-<tr><th style="width:17%">Domaine</th><th style="width:8%" class="num">Tests</th><th>Exemples de scénarios vérifiés</th><th style="width:13%">Résultat</th></tr>
-<tr><td>Prix</td><td class="num">4</td><td>Eco 10 km et 20 min : 10,000 TND le jour, 15,000 TND la nuit ; minimum de 3,000 TND ; historique inchangé après un changement de tarif</td><td class="ok">Réussi</td></tr>
+<table class="long">
+<thead><tr><th style="width:17%">Domaine</th><th style="width:8%" class="num">Tests</th><th>Exemples de scénarios vérifiés</th><th style="width:13%">Résultat</th></tr></thead>
+<tr><td>Prix</td><td class="num">4</td><td>Eco, 10 km : 10 TND le jour, 15 TND la nuit ; minimum de 3 TND ; historique inchangé</td><td class="ok">Réussi</td></tr>
 <tr><td>Cycle de vie</td><td class="num">4</td><td>Parcours complet ; étape sautée refusée ; annulation qui libère le chauffeur ; course terminée non annulable</td><td class="ok">Réussi</td></tr>
 <tr><td>Contrôles</td><td class="num">9</td><td>Permis ou document expiré, chauffeur occupé, véhicule d'un autre chauffeur, trop de passagers, CIN incorrecte</td><td class="ok">Réussi</td></tr>
 <tr><td>Affectation</td><td class="num">3</td><td>Chauffeur de la zone préféré ; chauffeur occupé ignoré ; message clair si personne n'est libre</td><td class="ok">Réussi</td></tr>
-<tr><td>Réservations</td><td class="num">7</td><td>Tarif selon l'heure de départ ; affectation à 30 min seulement ; chauffeur présélectionné conservé ; déplacement dans le calendrier</td><td class="ok">Réussi</td></tr>
-<tr><td>Estimation</td><td class="num">2</td><td>Distance proposée d'après les zones ; prix estimé égal au prix de la course</td><td class="ok">Réussi</td></tr>
-<tr><td>Remises</td><td class="num">4</td><td>Code promo, limites et refus ; meilleure remise seulement, sans cumul</td><td class="ok">Réussi</td></tr>
+<tr><td>Réservations</td><td class="num">7</td><td>Tarif selon l'heure de départ ; affectation à 30 min seulement ; déplacement dans le calendrier</td><td class="ok">Réussi</td></tr>
+<tr><td>Estimation</td><td class="num">2</td><td>Distance selon les zones ; prix estimé égal au prix facturé</td><td class="ok">Réussi</td></tr>
+<tr><td>Remises</td><td class="num">4</td><td>Limites et refus du code promo ; remises non cumulées</td><td class="ok">Réussi</td></tr>
 <tr><td>Portefeuille</td><td class="num">2</td><td>Recharge de 25 TND puis course à 10 TND : solde 15 TND ; solde insuffisant refusé</td><td class="ok">Réussi</td></tr>
-<tr><td>Verrouillage</td><td class="num">3</td><td>Annulation avec motif ; course terminée figée ; zéro étoile compté comme « non notée »</td><td class="ok">Réussi</td></tr>
-<tr><td>Entretien</td><td class="num">3</td><td>Véhicule au garage non proposé ; visite technique renouvelée ; alerte non répétée</td><td class="ok">Réussi</td></tr>
+<tr><td>Verrouillage</td><td class="num">3</td><td>Course terminée figée ; annulation avec motif</td><td class="ok">Réussi</td></tr>
+<tr><td>Entretien</td><td class="num">3</td><td>Véhicule au garage non proposé ; alerte non répétée</td><td class="ok">Réussi</td></tr>
 <tr><td>Réclamations</td><td class="num">1</td><td>Réponse obligatoire ; remboursement crédité une seule fois</td><td class="ok">Réussi</td></tr>
 <tr><td>Versements</td><td class="num">3</td><td>Espèces et carte compensées (+ 6 TND) ; course réglée une seule fois ; jour calculé à l'heure de Tunis</td><td class="ok">Réussi</td></tr>
 <tr><td>Pilotage, droits</td><td class="num">3</td><td>Compteurs et montants exacts ; commission et versements invisibles pour l'opérateur</td><td class="ok">Réussi</td></tr>
@@ -54,7 +54,7 @@ demandée le jour mais prévue la nuit doit être facturée au tarif de nuit.</p
 <h3>Couverture du code</h3>
 <p>Les tests exécutent 1 077 des 1 224 instructions Python, soit 88 % ({{fig:coverage}}). Les fichiers les moins couverts
 contiennent surtout des boutons qui ouvrent une liste, sans règle de gestion.</p>
-<figure data-key="coverage"><img src="img/fig_coverage.svg" style="width:94%"><figcaption>Couverture du code par les tests</figcaption></figure>
+<figure data-key="coverage"><img src="img/fig_coverage.svg" style="width:86%"><figcaption>Couverture du code par les tests</figcaption></figure>
 
 <h2>Performances</h2>
 <h3>Temps de réponse</h3>
@@ -118,15 +118,15 @@ mesures chez un exploitant ({{tab:hypo}}).</p>
 <tr><td>50 courses / jour</td><td class="num">5 h 00 / jour</td><td class="num">1 h 15 / jour</td><td class="num">97,5 h</td><td class="num">780 TND</td><td class="num">9 360 TND</td></tr>
 <tr><td>100 courses / jour</td><td class="num">10 h 00 / jour</td><td class="num">2 h 30 / jour</td><td class="num">195 h</td><td class="num">1 560 TND</td><td class="num">18 720 TND</td></tr>
 </table></div>
-<figure data-key="gain"><img src="img/fig_gain.svg" style="width:94%"><figcaption>Temps de travail mensuel selon l'activité (estimation)</figcaption></figure>
+<figure data-key="gain"><img src="img/fig_gain.svg" style="width:82%"><figcaption>Temps de travail mensuel selon l'activité (estimation)</figcaption></figure>
 <div class="result">Avec ces hypothèses, le module divise par quatre le temps de saisie et de suivi. Une société qui fait 50
 courses par jour gagnerait environ 97 heures par mois. La licence est gratuite ; l'hébergement et la formation ne
 sont pas comptés.</div>
 
 <h2>Synthèse des besoins non fonctionnels</h2>
 <div class="tbl" data-cap="Synthèse des besoins non fonctionnels" data-key="synth">
-<table>
-<tr><th style="width:15%">Exigence</th><th style="width:27%">Cible</th><th style="width:43%">Résultat</th><th>Statut</th></tr>
+<table class="long">
+<thead><tr><th style="width:15%">Exigence</th><th style="width:27%">Cible</th><th style="width:43%">Résultat</th><th>Statut</th></tr></thead>
 <tr><td>Rapidité</td><td>&lt; 100 ms pour les actions courantes</td><td>21 à 66 ms en médiane ; PDF : 2,1 s</td><td class="ok">Atteint</td></tr>
 <tr><td>Charge</td><td>40 utilisateurs sans erreur</td><td>0 erreur ; médiane de 35 ms, 95 % sous 139 ms</td><td class="ok">Atteint</td></tr>
 <tr><td>Fiabilité</td><td>Tests réussis, 80 % du code exécuté</td><td>48 tests sur 48 ; 88 %</td><td class="ok">Atteint</td></tr>

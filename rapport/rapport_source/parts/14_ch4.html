@@ -24,11 +24,10 @@ dans des volumes, donc conservées quand les conteneurs sont recréés.</p>
 <h3>Diagramme de classes</h3>
 <p>La course est au centre du modèle ({{fig:classes}}). Elle relie un client, une catégorie, un chauffeur, un
 véhicule et deux zones. Les autres classes ajoutent la fidélisation (code promo, portefeuille, réclamation), la
-flotte (entretien) et les comptes (versement).</p>
-<figure data-key="classes"><img src="img/fig_classes.svg" style="width:100%"><figcaption>Diagramme de classes</figcaption></figure>
+flotte (entretien) et les comptes (versement). Le {{tab:classes-desc}} précise le rôle de chacune.</p>
 <div class="tbl" data-cap="Description des classes" data-key="classes-desc">
-<table>
-<tr><th style="width:23%">Classe</th><th style="width:22%">Modèle Odoo</th><th>Rôle</th></tr>
+<table class="long">
+<thead><tr><th style="width:23%">Classe</th><th style="width:22%">Modèle Odoo</th><th>Rôle</th></tr></thead>
 <tr><td>Course</td><td>vtc.ride</td><td>Trajet, prix, affectation, paiement, avis et cycle de vie</td></tr>
 <tr><td>Client</td><td>vtc.client</td><td>Passager, dépenses, niveau de fidélité, solde du portefeuille</td></tr>
 <tr><td>Chauffeur</td><td>vtc.driver</td><td>Identité, permis, zone, disponibilité, note et solde à régler</td></tr>
@@ -42,6 +41,7 @@ flotte (entretien) et les comptes (versement).</p>
 <tr><td>Versement</td><td>vtc.payout</td><td>Comptes entre la plateforme et un chauffeur sur une période</td></tr>
 <tr><td>Tableau de bord</td><td>vtc.dashboard</td><td>Classe sans table : prépare les données de la page d'accueil</td></tr>
 </table></div>
+<figure data-key="classes"><img src="img/fig_classes.svg" style="width:100%"><figcaption>Diagramme de classes</figcaption></figure>
 <h3>Modèle relationnel</h3>
 <p>L'ORM crée une table par classe. Les clés étrangères sont précédées du signe # ; les attributs calculés à la
 volée, comme la note moyenne d'un chauffeur, ne sont pas stockés.</p>
@@ -64,8 +64,8 @@ volée, comme la note moyenne d'un chauffeur, ne sont pas stockés.</p>
 <p>Le {{tab:rg}} rassemble les règles appliquées par le module. Elles sont vérifiées par le serveur ou par la base
 de données : l'interface ne peut pas les contourner.</p>
 <div class="tbl" data-cap="Règles de gestion : prix, affectation et déroulement" data-key="rg">
-<table>
-<tr><th style="width:8%">N°</th><th>Règle</th><th style="width:27%">Où dans le code</th></tr>
+<table class="long">
+<thead><tr><th style="width:8%">N°</th><th>Règle</th><th style="width:27%">Où dans le code</th></tr></thead>
 <tr><td>RG1</td><td>Le prix est au moins égal au tarif minimum ; il est majoré entre 21 h et 5 h, heure de Tunis.</td><td>compute_fare()</td></tr>
 <tr><td>RG2</td><td>Changer un tarif ne modifie jamais le prix des courses existantes.</td><td>_compute_price()</td></tr>
 <tr><td>RG3</td><td>Une seule remise s'applique : la plus favorable entre le code promo et la fidélité.</td><td>_get_best_discount()</td></tr>
@@ -81,8 +81,8 @@ de données : l'interface ne peut pas les contourner.</p>
 <tr><td>RG13</td><td>Le trajet facturé, le chauffeur, le prix et le paiement d'une course terminée sont figés ; la note du client reste modifiable.</td><td>write()</td></tr>
 </table></div>
 <div class="tbl" data-cap="Règles de gestion : clients, flotte et finances" data-key="rg2">
-<table>
-<tr><th style="width:8%">N°</th><th>Règle</th><th style="width:27%">Où dans le code</th></tr>
+<table class="long">
+<thead><tr><th style="width:8%">N°</th><th>Règle</th><th style="width:27%">Où dans le code</th></tr></thead>
 <tr><td>RG14</td><td>Le téléphone d'un client, la CIN d'un chauffeur, la plaque d'un véhicule et un code promo sont uniques.</td><td>contraintes SQL</td></tr>
 <tr><td>RG15</td><td>La fidélité donne 5 % de remise dès 100 TND dépensés et 10 % dès 300 TND.</td><td>LOYALTY_LEVELS</td></tr>
 <tr><td>RG16</td><td>Un code promo respecte ses dates, ses catégories et ses limites d'utilisation.</td><td>_check_usable()</td></tr>
@@ -116,7 +116,7 @@ les statistiques ({{fig:seq-finish}}).</p>
 <h3>Prix d'une course</h3>
 <p>Le prix additionne une prise en charge, la distance et la durée. Il ne descend pas sous le tarif minimum et il
 est majoré la nuit :</p>
-<p class="formula">Prix = max (prise en charge + km × prix/km + min × prix/min ; tarif minimum) × (1 + majoration de nuit)</p>
+<p class="formula">Prix = max (prise en charge + km × prix/km + min × prix/min ; minimum) × (1 + majoration)</p>
 <div class="tbl" data-cap="Grille tarifaire livrée avec le module (TND)" data-key="tarifs">
 <table>
 <tr><th>Catégorie</th><th class="num">Prise en charge</th><th class="num">Prix / km</th><th class="num">Prix / min</th><th class="num">Minimum</th><th class="num">Nuit</th><th class="num">Places</th></tr>
@@ -146,12 +146,12 @@ faites (le travail est partagé). La {{fig:funnel}} montre un cas tiré de la ba
 <h3>Réservations</h3>
 <p>Affecter un chauffeur dès la réservation l'empêcherait de travailler pendant des heures. Le module attend donc
 le bon moment ({{fig:booking}}).</p>
-<figure data-key="booking"><img src="img/fig_booking.svg" style="width:100%"><figcaption>Chronologie d'une réservation</figcaption></figure>
+<figure data-key="booking"><img src="img/fig_booking.svg" style="width:92%"><figcaption>Chronologie d'une réservation</figcaption></figure>
 <h3>Versement du chauffeur</h3>
 <p>Le calcul dépend de qui a encaissé l'argent. Pour une course en espèces, le chauffeur a tout reçu et doit la
 commission. Pour une course payée par carte ou portefeuille, la plateforme a tout reçu et doit la part du
 chauffeur. Le module compense les deux en un seul montant ({{fig:settlement}}).</p>
-<figure data-key="settlement"><img src="img/fig_settlement.svg" style="width:94%"><figcaption>Calcul du solde net d'un chauffeur</figcaption></figure>
+<figure data-key="settlement"><img src="img/fig_settlement.svg" style="width:80%"><figcaption>Calcul du solde net d'un chauffeur</figcaption></figure>
 
 <h2>Conception de l'interface et des droits</h2>
 <h3>Navigation</h3>
@@ -159,11 +159,11 @@ chauffeur. Le module compense les deux en un seul montant ({{fig:settlement}}).<
 <div class="tbl" data-cap="Organisation des menus" data-key="menus">
 <table>
 <tr><th style="width:20%">Menu</th><th>Contenu</th><th style="width:22%">Accès</th></tr>
-<tr><td>Tableau de bord</td><td>Situation en direct, courses à affecter, alertes, chiffres de la période</td><td>Tous</td></tr>
+<tr><td>Tableau de bord</td><td>Situation en direct, alertes, chiffres de la période</td><td>Tous</td></tr>
 <tr><td>Courses</td><td>Suivi en direct, réservations, toutes les courses, estimer un prix</td><td>Tous</td></tr>
 <tr><td>Clients</td><td>Clients, réclamations, codes promo</td><td>Tous</td></tr>
 <tr><td>Flotte</td><td>Chauffeurs, véhicules, entretien</td><td>Tous</td></tr>
-<tr><td>Finances</td><td>Préparer les versements, versements chauffeurs, portefeuilles clients</td><td>Administrateur</td></tr>
+<tr><td>Finances</td><td>Versements des chauffeurs, portefeuilles clients</td><td>Administrateur</td></tr>
 <tr><td>Rapports</td><td>Analyse des courses, activité par catégorie, coûts d'entretien</td><td>Tous</td></tr>
 <tr><td>Configuration</td><td>Catégories et tarifs, zones</td><td>Administrateur</td></tr>
 </table></div>
@@ -183,8 +183,8 @@ chauffeur. Le module compense les deux en un seul montant ({{fig:settlement}}).<
 <tr><td>Mouvements de portefeuille</td><td class="c">L, C</td><td class="c">L, C</td></tr>
 <tr><td>Versements des chauffeurs</td><td class="c">Aucun</td><td class="c">L, É, C, S</td></tr>
 </table></div>
-<p>Un mouvement de portefeuille ne se modifie pas et ne se supprime pas, même par l'administrateur : une erreur se
-corrige par un nouveau mouvement, comme en comptabilité.</p>
+<p>Un mouvement de portefeuille ne se modifie pas et ne se supprime pas, même par l'administrateur, comme une
+écriture dans un livre de caisse.</p>
 
 <h2>Conclusion</h2>
 <p>La conception place la course au centre du modèle, regroupe vingt et une règles de gestion et définit les

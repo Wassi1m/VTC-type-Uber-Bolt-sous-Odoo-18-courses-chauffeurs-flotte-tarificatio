@@ -19,15 +19,15 @@
   @top-left {
     content: "Projet ERP Odoo"; width: 2.6cm;
     font: bold 8.5pt "Liberation Serif", serif; color: white; background: #1F3864;
-    text-align: center; vertical-align: middle; height: 13pt; margin-top: 1.3cm;
+    text-align: center; vertical-align: middle; height: 13pt; margin-top: 1.3cm; margin-bottom: 0.3cm;
   }
   @top-center {
     content: string(runhead); width: 11.3cm;
     font: 8.5pt "Liberation Serif", serif; color: #333; text-align: left;
-    padding-left: 7pt; vertical-align: middle; height: 13pt; margin-top: 1.3cm;
+    padding-left: 7pt; vertical-align: middle; height: 13pt; margin-top: 1.3cm; margin-bottom: 0.3cm;
     border-bottom: 0.8pt solid #8EA0C0;
   }
-  @top-right { content: ""; width: 2.6cm; height: 13pt; margin-top: 1.3cm; border-bottom: 0.8pt solid #8EA0C0; }
+  @top-right { content: ""; width: 2.6cm; height: 13pt; margin-top: 1.3cm; margin-bottom: 0.3cm; border-bottom: 0.8pt solid #8EA0C0; }
   @bottom-right {
     content: counter(page, lower-roman);
     font: 9pt "Liberation Serif", serif; color: #333;
@@ -168,8 +168,8 @@ table.abbr td { border: none; padding: 2.5pt 4pt; background: none !important; }
 table.abbr td:first-child { font-weight: bold; width: 26%; color: var(--navy); }
 
 /* ---------------- Bibliographie ---------------- */
-ol.biblio { padding-left: 0; list-style: none; font-size: 11pt; }
-ol.biblio li { margin-bottom: 6pt; padding-left: 30pt; text-indent: -30pt; text-align: left; }
+ol.biblio { padding-left: 0; list-style: none; font-size: 10.5pt; line-height: 1.32; }
+ol.biblio li { margin-bottom: 4.5pt; padding-left: 30pt; text-indent: -30pt; text-align: left; }
 ol.biblio .ref { color: var(--navy); font-weight: bold; display: inline-block; width: 30pt; text-indent: 0; }
 
 /* ---------------- Page de garde ---------------- */
@@ -215,4 +215,8 @@ ol.biblio .ref { color: var(--navy); font-weight: bold; display: inline-block; w
 
 .schema { font-size: 9.6pt; line-height: 1.35; margin: 4pt 0 10pt; }
 .schema p { margin: 0 0 3pt 14pt; text-indent: -14pt; text-align: left; hyphens: none; }
-.formula { text-align: center; font-style: italic; margin: 6pt 0 10pt; }
+.formula { text-align: center; font-style: italic; font-size: 11pt; hyphens: none; margin: 6pt 0 10pt; }
+
+/* longs tableaux : peuvent continuer sur la page suivante */
+.tbl:has(table.long) { break-inside: auto; }
+table.long thead { display: table-header-group; }
