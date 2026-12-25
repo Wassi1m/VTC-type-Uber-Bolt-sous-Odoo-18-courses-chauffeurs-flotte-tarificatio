@@ -1,0 +1,111 @@
+@@SECTION Conclusion générale et perspectives
+<p>Ce projet avait pour objectif de concevoir, de réaliser et d'évaluer un module ERP capable de gérer une plateforme
+de transport avec chauffeur sur le modèle d'Uber. Nous avons développé <code>vtc_management</code>, un module pour Odoo 18
+qui suit une course de la demande du client jusqu'au versement du chauffeur : prix automatique, affectation en un clic,
+réservations, fidélité, portefeuille, réclamations, entretien des véhicules, versements et tableau de bord. La
+plateforme se lance avec Docker Compose sur un ordinateur portable.</p>
+<p>La conception s'appuie sur douze modèles et vingt et une règles de gestion. Les 48 tests automatisés réussissent et
+exécutent 88 % du code Python. Les actions courantes répondent en 21 à 66 millisecondes, et l'application a servi
+40 utilisateurs simultanés sans erreur. Selon nos hypothèses, une société qui réalise 50 courses par jour gagnerait
+environ 97 heures de travail par mois.</p>
+<p>Ce travail nous a permis de mettre en pratique les notions du module : fonctionnement d'un ERP, développement
+d'un module Odoo (modèles, champs calculés, contraintes, vues, droits), modélisation UML, base de données
+relationnelle, tests automatisés et conteneurisation. Il nous a aussi appris qu'un bon outil de gestion ne se
+juge pas au nombre de ses fonctions, mais au nombre d'étapes qu'il évite à l'utilisateur.</p>
+<p>Plusieurs perspectives prolongent ce travail :</p>
+<ul>
+<li><b>Applications mobiles :</b> une application pour le client et une pour le chauffeur, reliées à Odoo par son API, pour supprimer la saisie par téléphone.</li>
+<li><b>Position en direct :</b> relier le module à notre projet Big Data de suivi GPS des taxis de Tunis, et choisir le chauffeur selon sa distance réelle.</li>
+<li><b>Affectation plus fine :</b> à court terme, utiliser les coordonnées des zones pour préférer la zone la plus proche.</li>
+<li><b>Paiement et comptabilité :</b> paiement en ligne et création automatique des factures avec l'application Comptabilité d'Odoo.</li>
+<li><b>Notifications :</b> SMS ou e-mail au client lors de l'affectation et de l'arrivée du chauffeur.</li>
+<li><b>Tarification dynamique :</b> adapter le prix aux heures de pointe et au nombre de chauffeurs libres.</li>
+<li><b>Mise en production :</b> HTTPS, sauvegardes automatiques et essai avec une vraie société pour mesurer le temps gagné.</li>
+</ul>
+
+@@SECTION Bibliographie et webographie
+<ol class="biblio">@@BIBLIO@@</ol>
+
+@@SECTION Annexes
+<h2 data-nonum>Annexe A — Guide d'installation et de lancement</h2>
+<p><b>Prérequis :</b> Docker et Docker Compose v2, un navigateur récent. Les commandes se lancent à la racine du projet.</p>
+<pre class="term"><span class="c"># Première fois : crée la base « vtc » avec le module et des données d'exemple</span>
+<span class="p">$</span> docker compose run --rm odoo odoo -d vtc -i vtc_management \
+      --load-language=fr_FR --stop-after-init
+<span class="p">$</span> docker compose up -d                          <span class="c"># 2 conteneurs</span>
+
+<span class="c"># Facultatif, une seule fois : une année d'activité fictive</span>
+<span class="p">$</span> docker compose run --rm -T odoo odoo shell -d vtc --no-http \
+      &lt; outils/donnees_fictives.py
+
+<span class="c"># Après une modification du module</span>
+<span class="p">$</span> docker compose run --rm odoo odoo -d vtc -u vtc_management --stop-after-init
+<span class="p">$</span> docker compose restart odoo
+
+<span class="c"># Lancer les 48 tests sur une base séparée</span>
+<span class="p">$</span> docker compose run --rm odoo odoo -d vtc_test -i vtc_management \
+      --test-tags /vtc_management --stop-after-init
+
+<span class="p">$</span> docker compose down                           <span class="c"># arrêt, les données sont conservées</span></pre>
+<p>L'application est ensuite disponible à l'adresse <b>http://localhost:8069</b>. L'identifiant et le mot de passe
+de départ sont <code>admin</code> ; le mot de passe doit être changé avant toute utilisation réelle.</p>
+<div class="note">Ne jamais exécuter <code>docker compose down -v</code> : l'option <code>-v</code> supprime les volumes, donc la base de données
+et les fichiers.</div>
+
+<h2 data-nonum>Annexe B — Arborescence du projet</h2>
+<pre>oddo/
+├── docker-compose.yml              <span class="c"># Odoo 18 et PostgreSQL 16</span>
+├── README.md                       <span class="c"># lancement et guide des menus</span>
+├── outils/donnees_fictives.py      <span class="c"># une année d'activité inventée</span>
+├── presentation/                   <span class="c"># diapositives et vidéo de démonstration</span>
+├── rapport/                        <span class="c"># ce rapport et ses sources</span>
+└── odoo/addons/vtc_management/
+    ├── __manifest__.py             <span class="c"># nom, version 18.0.2.0.0, dépendances</span>
+    ├── models/                     <span class="c"># ride, client, driver, vehicle, category, zone,</span>
+    │                               <span class="c"># promo, wallet, complaint, maintenance, payout, dashboard</span>
+    ├── wizards/                    <span class="c"># fare_estimate, cancel_wizard, wallet_recharge, payout_generate</span>
+    ├── views/                      <span class="c"># écrans et menus (XML)</span>
+    ├── static/src/dashboard/       <span class="c"># tableau de bord (OWL, SCSS)</span>
+    ├── report/                     <span class="c"># reçu et relevé PDF</span>
+    ├── security/                   <span class="c"># rôles et droits d'accès</span>
+    ├── data/                       <span class="c"># zones, tarifs, tâches planifiées, exemples</span>
+    ├── migrations/18.0.2.0.0/      <span class="c"># passage à la version 2.0</span>
+    └── tests/                      <span class="c"># 48 tests automatisés</span></pre>
+
+<h2 data-nonum>Annexe C — Estimation d'un trajet entre deux zones</h2>
+@@SNIP:trip@@
+
+<h2 data-nonum>Annexe D — Calcul d'un versement</h2>
+@@SNIP:payout@@
+
+<h2 data-nonum>Annexe E — Fichier manifeste du module</h2>
+@@SNIP:manifest@@
+
+</div><!-- /bodymatter -->
+
+<!-- ======================= 4e DE COUVERTURE ======================= -->
+<div class="backcover">
+<div class="blk">
+<div class="bt">Résumé</div>
+<p>Ce projet conçoit, réalise et évalue un module Odoo 18 pour une société de transport avec chauffeur, sur le modèle
+d'Uber ou de Bolt. Le module <code>vtc_management</code> suit une course de la demande au versement du chauffeur : prix
+automatique avec tarif minimum et majoration de nuit, affectation du meilleur chauffeur selon la zone, la note et le
+nombre de courses, réservations à l'avance, fidélité, portefeuille, réclamations, entretien des véhicules et tableau
+de bord en direct. Vingt et une règles de gestion sont appliquées par le serveur. L'ensemble est déployé avec Docker
+Compose et PostgreSQL. Les 48 tests automatisés réussissent, les actions courantes répondent en moins de 100 ms et
+40 utilisateurs simultanés ont été servis sans erreur. Le gain de temps est estimé à 97 heures par mois pour
+50 courses par jour.</p>
+<p><b>Mots-clés :</b> ERP, Odoo 18, VTC, affectation automatique, Python, PostgreSQL, UML, tests automatisés, Docker.</p>
+</div>
+<div class="blk">
+<div class="bt">Abstract</div>
+<p>This project designs, builds and evaluates an Odoo 18 module for a ride-hailing company, modelled on Uber or Bolt.
+The <code>vtc_management</code> module follows a ride from the customer's request to the driver's payout: automatic pricing with
+a minimum fare and a night surcharge, assignment of the best driver by zone, rating and number of rides, advance
+bookings, loyalty levels, prepaid wallet, complaints, vehicle maintenance and a live dashboard. Twenty-one business
+rules are enforced by the server. The whole system is deployed with Docker Compose and PostgreSQL. All 48 automated
+tests pass, common actions respond in under 100 ms, and 40 simultaneous users were served without errors. The time
+saved is estimated at 97 hours per month for 50 rides per day.</p>
+<p><b>Keywords:</b> ERP, Odoo 18, ride-hailing, automatic dispatch, Python, PostgreSQL, UML, automated testing, Docker.</p>
+</div>
+</div>

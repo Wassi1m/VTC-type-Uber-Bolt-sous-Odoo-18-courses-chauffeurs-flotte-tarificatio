@@ -1,0 +1,196 @@
+@@CHAPTER 5 | Réalisation | Introduction; Environnement de travail; Mise en place de l'infrastructure; Développement du module; Interfaces de l'application; Documents PDF; Données de démonstration et mise à jour; Conclusion
+<h2>Introduction</h2>
+<p>Ce chapitre présente la mise en œuvre de la conception : l'environnement, le déploiement, les parties
+importantes du code, puis les écrans et les documents produits. Les extraits de code sont tirés des fichiers
+du projet, avec leurs numéros de ligne. Les captures viennent d'une base de démonstration remplie de données
+fictives.</p>
+
+<h2>Environnement de travail</h2>
+<h3>Environnement matériel</h3>
+<div class="tbl" data-cap="Environnement matériel" data-key="hw">
+<table>
+<tr><th style="width:30%">Élément</th><th>Caractéristique</th></tr>
+<tr><td>Machine</td><td>Ordinateur portable HP Laptop 15-fd0xxx</td></tr>
+<tr><td>Processeur</td><td>Intel Core i7-1355U (13<sup>e</sup> génération), 10 cœurs, 12 threads</td></tr>
+<tr><td>Mémoire vive</td><td>16 Go (15 Go utilisables)</td></tr>
+<tr><td>Stockage</td><td>SSD NVMe de 512 Go</td></tr>
+<tr><td>Système d'exploitation</td><td>Ubuntu 24.04.2 LTS (64 bits)</td></tr>
+</table></div>
+<h3>Environnement logiciel</h3>
+<div class="tbl" data-cap="Environnement logiciel" data-key="sw">
+<table>
+<tr><th style="width:28%">Outil</th><th style="width:22%">Version</th><th>Rôle</th></tr>
+<tr><td>Odoo Community</td><td>18.0 (15/12/2026)</td><td>ERP et cadre de développement</td></tr>
+<tr><td>Python</td><td>3.12.3</td><td>Modèles, règles et calculs</td></tr>
+<tr><td>PostgreSQL</td><td>16.16</td><td>Base de données</td></tr>
+<tr><td>OWL</td><td>2.8.4</td><td>Tableau de bord interactif</td></tr>
+<tr><td>Chart.js [[chartjs]]</td><td>4.4.1</td><td>Graphiques du tableau de bord</td></tr>
+<tr><td>Bootstrap et SCSS</td><td>5.3.3</td><td>Mise en forme des écrans</td></tr>
+<tr><td>QWeb et wkhtmltopdf</td><td>0.12.6.1</td><td>Reçus et relevés PDF</td></tr>
+<tr><td>Docker / Docker Compose</td><td>28.1.1 / v2.35.1</td><td>Conteneurs et lancement</td></tr>
+<tr><td>Git / GitHub</td><td>2.43.0</td><td>Gestion de versions</td></tr>
+<tr><td>Visual Studio Code</td><td>1.101.1</td><td>Éditeur de code</td></tr>
+<tr><td>Google Chrome</td><td>154</td><td>Client web et vérification des écrans</td></tr>
+</table></div>
+
+<h2>Mise en place de l'infrastructure</h2>
+<p>Le fichier <code>docker-compose.yml</code> décrit les deux services ({{fig:compose}}). Seul le port 8069 d'Odoo est
+ouvert : la base de données n'est accessible que depuis le réseau Docker. Le dossier <code>./odoo/addons</code> du
+projet est monté dans le conteneur, où Odoo cherche les modules supplémentaires.</p>
+<figure class="code" data-key="compose">@@SNIP:compose@@<figcaption>Extrait du fichier docker-compose.yml</figcaption></figure>
+<p>Une première commande installe le module et crée la base ; ensuite, <code>docker compose up -d</code> suffit à
+démarrer la plateforme. Les commandes complètes figurent en annexe A.</p>
+
+<h2>Développement du module</h2>
+<h3>Organisation du code</h3>
+<p>Le module compte environ 2 500 lignes de Python, tests compris, 2 600 lignes de XML et 200 lignes de JavaScript.
+Chaque métier a son fichier de modèle et son fichier de vues ({{tab:dossiers}}).</p>
+<div class="tbl" data-cap="Organisation du module vtc_management" data-key="dossiers">
+<table>
+<tr><th style="width:24%">Dossier</th><th>Contenu</th></tr>
+<tr><td>models/</td><td>12 modèles métier et un fichier de fonctions communes</td></tr>
+<tr><td>wizards/</td><td>4 assistants : estimer un prix, annuler, recharger un portefeuille, préparer les versements</td></tr>
+<tr><td>views/</td><td>Écrans : 12 formulaires, 19 listes, 7 kanbans, 2 calendriers, 2 graphiques, 1 tableau croisé, 8 recherches</td></tr>
+<tr><td>static/src/dashboard/</td><td>Tableau de bord : composant OWL, gabarit XML et styles SCSS</td></tr>
+<tr><td>report/</td><td>Reçu de course et relevé de versement</td></tr>
+<tr><td>security/</td><td>2 groupes et 25 lignes de droits d'accès</td></tr>
+<tr><td>data/</td><td>Références, zones, tarifs, tâches planifiées, données d'exemple</td></tr>
+<tr><td>migrations/</td><td>Passage de l'ancienne version à la version 2.0</td></tr>
+<tr><td>tests/</td><td>48 tests automatisés</td></tr>
+</table></div>
+
+<h3>Prix et remises</h3>
+<p>La méthode <code>compute_fare</code> traduit la formule du chapitre 4 ({{fig:fare}}). Elle est utilisée à la fois par
+les courses et par l'assistant d'estimation : le prix annoncé et le prix facturé viennent du même calcul.</p>
+<figure class="code" data-key="fare">@@SNIP:fare@@<figcaption>Calcul du prix d'une course</figcaption></figure>
+<p>Dans Odoo, un champ calculé est mis à jour quand un champ dont il dépend change. Nous avons choisi de <i>ne
+pas</i> déclarer la grille tarifaire dans ces dépendances ({{fig:discount}}). Sans cette précaution, augmenter le prix
+au kilomètre aurait modifié toutes les courses passées, donc les comptes déjà réglés.</p>
+<figure class="code" data-key="discount">@@SNIP:discount@@<figcaption>Prix figé dans l'historique et choix de la meilleure remise</figcaption></figure>
+
+<h3>Affectation automatique</h3>
+<p>La {{fig:dispatch}} montre le cœur de l'affectation. La recherche en base élimine d'abord les véhicules d'une autre
+catégorie, occupés ou sans chauffeur en ligne ; le filtre Python écarte ensuite les documents expirés. Le tri
+utilise un <i>n-uplet</i> : Python compare la zone, puis la note, puis le nombre de courses.</p>
+<figure class="code" data-key="dispatch">@@SNIP:dispatch@@<figcaption>Recherche du meilleur chauffeur</figcaption></figure>
+<p>Une contrainte protège aussi contre les erreurs de saisie : le même chauffeur ne peut pas avoir deux courses
+actives ({{fig:single}}).</p>
+<figure class="code" data-key="single">@@SNIP:single@@<figcaption>Contrainte « une seule course active par chauffeur »</figcaption></figure>
+
+<h3>Réservations et tâche planifiée</h3>
+<p>Une tâche planifiée d'Odoo [[actions]] appelle toutes les cinq minutes la méthode de la {{fig:cron}}. Chaque course est
+traitée dans un point de sauvegarde (<i>savepoint</i>) : si aucun chauffeur n'est libre pour l'une d'elles, les autres
+sont quand même affectées.</p>
+<figure class="code" data-key="cron">@@SNIP:cron@@<figcaption>Affectation des réservations dont le départ approche</figcaption></figure>
+
+<h3>Commission et versement</h3>
+<p>Chaque course porte son propre solde ({{fig:amounts}}) : négatif si le chauffeur a encaissé des espèces, positif si
+la plateforme a encaissé. Le versement n'a plus qu'à additionner ces soldes.</p>
+<figure class="code" data-key="amounts">@@SNIP:amounts@@<figcaption>Commission, part du chauffeur et solde d'une course</figcaption></figure>
+
+<h3>Tableau de bord</h3>
+<p>Le tableau de bord est un composant OWL. Un seul appel au serveur rapporte toutes ses données, et il se
+rafraîchit toutes les 60 secondes. La {{fig:owl}} montre le chargement : si l'utilisateur change de période pendant
+qu'une réponse arrive, l'ancienne réponse est ignorée.</p>
+<figure class="code" data-key="owl">@@SNIP:owl@@<figcaption>Chargement des données du tableau de bord (JavaScript)</figcaption></figure>
+
+<h3>Sécurité</h3>
+<p>Deux groupes sont définis, et l'administrateur hérite des droits de l'opérateur ({{fig:security}}). Les droits par
+modèle sont décrits dans un fichier CSV [[sec]]. Les champs sensibles, comme la commission, sont en plus réservés au
+groupe administrateur : le serveur ne les envoie pas aux autres utilisateurs du tableau de bord.</p>
+<figure class="code" data-key="security">@@SNIP:security@@<figcaption>Définition des deux rôles</figcaption></figure>
+
+<h2>Interfaces de l'application</h2>
+<h3>Tableau de bord</h3>
+<p>C'est la première page après la connexion. La partie haute ({{fig:e-direct}}) répond à la question « que dois-je
+faire maintenant ? » : demandes en attente avec un bouton « Trouver un chauffeur », et points à surveiller du plus
+grave au moins grave. Chaque chiffre est cliquable et ouvre la liste correspondante.</p>
+<figure data-key="e-direct"><img class="shot" src="img/ecran_dash_direct.jpg" style="width:100%"><figcaption>Tableau de bord : situation en direct et alertes</figcaption></figure>
+<p>La partie basse ({{fig:e-activite}}) montre l'activité de la période choisie : chiffre d'affaires, commission, note des
+clients, taux d'annulation, meilleurs chauffeurs et répartition par catégorie. Chaque montant est comparé à la
+période précédente.</p>
+<figure data-key="e-activite"><img class="shot" src="img/ecran_dash_activite.jpg" style="width:100%"><figcaption>Tableau de bord : activité des sept derniers jours</figcaption></figure>
+
+<h3>Suivi en direct des courses</h3>
+<p>Les courses du jour sont rangées en colonnes selon leur état ({{fig:e-dispatch}}). Chaque carte n'a qu'un bouton :
+l'action suivante. Une demande qui attend depuis dix minutes ou plus passe en rouge.</p>
+<figure data-key="e-dispatch"><img class="shot" src="img/ecran_dispatch.jpg" style="width:100%"><figcaption>Suivi en direct des courses</figcaption></figure>
+
+<h3>Estimation d'un prix</h3>
+<p>Pendant l'appel, l'opérateur choisit deux zones et lit le prix dans chaque catégorie ({{fig:e-estimation}}). L'exemple
+affiche un trajet de nuit de La Marsa à Tunis Centre pour une cliente de niveau Or. Pour la catégorie Eco, le
+calcul est (1 + 20,8 × 0,7 + 42 × 0,1) × 1,5, moins 10 % : 26,676 TND.</p>
+<figure data-key="e-estimation"><img class="shot" src="img/ecran_estimation.jpg" style="width:86%"><figcaption>Estimation du prix d'un trajet par catégorie</figcaption></figure>
+
+<h3>Fiche d'une course</h3>
+<p>La fiche regroupe le client, le trajet, le véhicule et le prix ({{fig:e-course}}). La barre du haut montre l'étape en
+cours. Ici, la course est terminée : ses champs sont figés et le bouton principal imprime le reçu.</p>
+<figure data-key="e-course"><img class="shot" src="img/ecran_course.jpg" style="width:100%"><figcaption>Fiche d'une course terminée, de nuit et avec code promo</figcaption></figure>
+
+<h3>Calendrier des réservations</h3>
+<p>Les réservations apparaissent dans un calendrier coloré par catégorie ({{fig:e-booking}}). Déplacer une réservation à
+la souris change son heure de départ, et son prix si elle passe au tarif de nuit.</p>
+<figure data-key="e-booking"><img class="shot" src="img/ecran_booking.jpg" style="width:100%"><figcaption>Calendrier des réservations</figcaption></figure>
+
+<h3>Fiche d'un client</h3>
+<p>L'opérateur voit d'un coup d'œil le solde du portefeuille, le niveau de fidélité et l'historique du client
+({{fig:e-client}}). Il peut créer une course ou recharger le portefeuille depuis cette page.</p>
+<figure data-key="e-client"><img class="shot" src="img/ecran_client.jpg" style="width:100%"><figcaption>Fiche d'une cliente de niveau Or</figcaption></figure>
+
+<h3>Réclamations</h3>
+<p>Les réclamations avancent de « Nouvelle » à « Résolue » ({{fig:e-reclamation}}). L'étoile signale les cas urgents, comme
+une conduite dangereuse.</p>
+<figure data-key="e-reclamation"><img class="shot" src="img/ecran_reclamation.jpg" style="width:100%"><figcaption>Suivi des réclamations</figcaption></figure>
+
+<h3>Chauffeurs et entretien de la flotte</h3>
+<p>Les cartes des chauffeurs montrent la zone, la note, le statut et l'état du permis ({{fig:e-chauffeurs}}). Un permis
+expiré ou à renouveler est signalé sur la carte.</p>
+<figure data-key="e-chauffeurs"><img class="shot" src="img/ecran_chauffeurs.jpg" style="width:100%"><figcaption>Liste des chauffeurs</figcaption></figure>
+<p>Les entretiens sont planifiés de la même façon ({{fig:e-entretien}}). Quand un véhicule entre au garage, il disparaît
+des véhicules proposés aux clients ; il revient quand l'entretien est terminé.</p>
+<figure data-key="e-entretien"><img class="shot" src="img/ecran_entretien.jpg" style="width:100%"><figcaption>Planification des entretiens</figcaption></figure>
+
+<h3>Versement d'un chauffeur</h3>
+<p>Le versement détaille le calcul et la liste des courses ({{fig:e-versement}}). L'onglet « Comment c'est calculé ? »
+explique la règle à l'utilisateur.</p>
+<figure data-key="e-versement"><img class="shot" src="img/ecran_versement.jpg" style="width:100%"><figcaption>Versement d'un chauffeur</figcaption></figure>
+
+<h3>Analyses</h3>
+<p>Le menu Rapports utilise les vues graphique et tableau croisé d'Odoo ({{fig:e-analyse}}). L'utilisateur choisit la mesure
+et le regroupement : chauffeur, catégorie, zone, mode de paiement ou motif d'annulation.</p>
+<figure data-key="e-analyse"><img class="shot" src="img/ecran_analyse.jpg" style="width:100%"><figcaption>Chiffre d'affaires par chauffeur sur douze mois (données fictives)</figcaption></figure>
+
+<h3>Tarifs et rôle de l'opérateur</h3>
+<p>L'administrateur modifie les tarifs directement dans la liste ({{fig:e-tarifs}}). Un opérateur connecté ne voit ni le
+menu Finances ni le menu Configuration ({{fig:e-operateur}}).</p>
+<figure data-key="e-tarifs"><img class="shot" src="img/ecran_tarifs.jpg" style="width:100%"><figcaption>Catégories et tarifs (administrateur)</figcaption></figure>
+<figure data-key="e-operateur"><img class="shot" src="img/ecran_operateur.jpg" style="width:100%"><figcaption>Accueil d'un opérateur : menus Finances et Configuration absents</figcaption></figure>
+
+<h2>Documents PDF</h2>
+<p>Deux documents sont produits avec le moteur QWeb d'Odoo [[reports]] : le reçu remis au client et le relevé remis au
+chauffeur. Ils reprennent le nom, l'adresse et le logo de la société.</p>
+<div class="two">
+<figure data-key="d-recu"><img class="doc" src="img/doc_recu.jpg"><figcaption>Reçu de course</figcaption></figure>
+<figure data-key="d-releve"><img class="doc" src="img/doc_releve.jpg"><figcaption>Relevé de versement</figcaption></figure>
+</div>
+
+<h2>Données de démonstration et mise à jour</h2>
+<p>Pour montrer la plateforme en conditions proches du réel, le script <code>outils/donnees_fictives.py</code> crée une année
+d'activité inventée ({{tab:demo}}). Il utilise les mêmes méthodes que l'application, ne supprime rien et refuse de
+s'exécuter deux fois.</p>
+<div class="tbl" data-cap="Contenu de la base de démonstration" data-key="demo">
+<table>
+<tr><th>Données</th><th class="num">Nombre</th><th>Données</th><th class="num">Nombre</th></tr>
+<tr><td>Courses</td><td class="num">1 323</td><td>Mouvements de portefeuille</td><td class="num">239</td></tr>
+<tr><td>Clients</td><td class="num">51</td><td>Versements</td><td class="num">211</td></tr>
+<tr><td>Chauffeurs</td><td class="num">20</td><td>Entretiens</td><td class="num">61</td></tr>
+<tr><td>Véhicules</td><td class="num">21</td><td>Réclamations</td><td class="num">24</td></tr>
+<tr><td>Zones</td><td class="num">9</td><td>Codes promo</td><td class="num">6</td></tr>
+</table></div>
+<p>Un script de migration accompagne la version 2.0. Il crée les nouvelles colonnes avant le démarrage d'Odoo, sans
+quoi l'ORM recalculerait le prix des anciennes courses avec les tarifs du jour. Nous l'avons vérifié sur une copie
+de l'ancienne base : le prix de ses 17 courses est resté identique.</p>
+
+<h2>Conclusion</h2>
+<p>Ce chapitre a présenté la réalisation du module : infrastructure, règles codées côté serveur, écrans orientés
+vers l'action et documents PDF. Le chapitre suivant vérifie qu'il répond aux besoins et mesure ses performances.</p>

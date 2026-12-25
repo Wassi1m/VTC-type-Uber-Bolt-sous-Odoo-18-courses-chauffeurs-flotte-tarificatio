@@ -1,0 +1,156 @@
+@@CHAPTER 6 | Tests et évaluation | Introduction; Stratégie de test; Tests automatisés; Performances; Analyse des données de démonstration; Estimation du gain; Synthèse des besoins non fonctionnels; Limites; Conclusion
+<h2>Introduction</h2>
+<p>Ce chapitre vérifie que la plateforme répond aux besoins du chapitre 3. Il présente la stratégie de test, les
+résultats des tests automatisés, les mesures de performance, puis une estimation du temps gagné par
+l'exploitant. Il se termine par une synthèse des besoins non fonctionnels et par les limites identifiées.</p>
+<div class="note">Les valeurs de ce chapitre ont trois origines, toujours indiquées : des <b>mesures</b> faites le 25 décembre
+2026 sur le poste de développement, dans une copie isolée de la base ; des <b>données fictives</b> créées par notre
+script, qui montrent le fonctionnement des analyses mais pas le marché réel ; et des <b>estimations</b> fondées sur
+des hypothèses écrites.</div>
+
+<h2>Stratégie de test</h2>
+<div class="tbl" data-cap="Niveaux de test et moyens de vérification" data-key="testlevels">
+<table>
+<tr><th style="width:18%">Niveau</th><th style="width:38%">Objet</th><th>Moyen de vérification</th></tr>
+<tr><td>Règles</td><td>Prix, remises, contraintes, affectation, versements</td><td>48 tests automatisés, base neuve</td></tr>
+<tr><td>Droits</td><td>Ce que l'opérateur peut voir et faire</td><td>Test automatisé avec un utilisateur opérateur ; vérification à l'écran</td></tr>
+<tr><td>Écrans</td><td>25 écrans ouverts dans un navigateur</td><td>Script Chrome : aucune erreur JavaScript</td></tr>
+<tr><td>Mise à jour</td><td>Passage de l'ancienne version à la version 2.0</td><td>Copie de l'ancienne base : 17 prix sur 17 inchangés</td></tr>
+<tr><td>Cohérence</td><td>Base de démonstration complète</td><td>Aucun portefeuille négatif, aucun chauffeur en double</td></tr>
+<tr><td>Performance</td><td>Six actions courantes, de 1 à 40 utilisateurs</td><td>Mesure des appels au serveur</td></tr>
+</table></div>
+<p>Les mesures et les tests ont été faits dans des conteneurs séparés, pour ne jamais toucher à la base de travail.</p>
+
+<h2>Tests automatisés</h2>
+<h3>Principe</h3>
+<p>Les tests utilisent le cadre de test d'Odoo [[tests]]. Chacun s'exécute dans une transaction annulée à la fin : les
+tests ne dépendent pas les uns des autres et ne laissent aucune trace. La {{fig:testcode}} en donne un exemple : une course
+demandée le jour mais prévue la nuit doit être facturée au tarif de nuit.</p>
+<figure class="code" data-key="testcode">@@SNIP:test_night@@<figcaption>Exemple de test automatisé</figcaption></figure>
+<h3>Résultats</h3>
+<div class="kpi">
+<div><b>48 / 48</b><span>tests réussis</span></div>
+<div><b>2,5 s</b><span>durée totale</span></div>
+<div><b>88 %</b><span>du code Python exécuté</span></div>
+<div><b>0</b><span>erreur JavaScript sur 25 écrans</span></div>
+</div>
+<div class="tbl" data-cap="Principaux cas de test automatisés" data-key="tests">
+<table>
+<tr><th style="width:17%">Domaine</th><th style="width:8%" class="num">Tests</th><th>Exemples de scénarios vérifiés</th><th style="width:13%">Résultat</th></tr>
+<tr><td>Prix</td><td class="num">4</td><td>Eco 10 km et 20 min : 10,000 TND le jour, 15,000 TND la nuit ; minimum de 3,000 TND ; historique inchangé après un changement de tarif</td><td class="ok">Réussi</td></tr>
+<tr><td>Cycle de vie</td><td class="num">4</td><td>Parcours complet ; étape sautée refusée ; annulation qui libère le chauffeur ; course terminée non annulable</td><td class="ok">Réussi</td></tr>
+<tr><td>Contrôles</td><td class="num">9</td><td>Permis ou document expiré, chauffeur occupé, véhicule d'un autre chauffeur, trop de passagers, CIN incorrecte</td><td class="ok">Réussi</td></tr>
+<tr><td>Affectation</td><td class="num">3</td><td>Chauffeur de la zone préféré ; chauffeur occupé ignoré ; message clair si personne n'est libre</td><td class="ok">Réussi</td></tr>
+<tr><td>Réservations</td><td class="num">7</td><td>Tarif selon l'heure de départ ; affectation à 30 min seulement ; chauffeur présélectionné conservé ; déplacement dans le calendrier</td><td class="ok">Réussi</td></tr>
+<tr><td>Estimation</td><td class="num">2</td><td>Distance proposée d'après les zones ; prix estimé égal au prix de la course</td><td class="ok">Réussi</td></tr>
+<tr><td>Remises</td><td class="num">4</td><td>Code promo, limites et refus ; meilleure remise seulement, sans cumul</td><td class="ok">Réussi</td></tr>
+<tr><td>Portefeuille</td><td class="num">2</td><td>Recharge de 25 TND puis course à 10 TND : solde 15 TND ; solde insuffisant refusé</td><td class="ok">Réussi</td></tr>
+<tr><td>Verrouillage</td><td class="num">3</td><td>Annulation avec motif ; course terminée figée ; zéro étoile compté comme « non notée »</td><td class="ok">Réussi</td></tr>
+<tr><td>Entretien</td><td class="num">3</td><td>Véhicule au garage non proposé ; visite technique renouvelée ; alerte non répétée</td><td class="ok">Réussi</td></tr>
+<tr><td>Réclamations</td><td class="num">1</td><td>Réponse obligatoire ; remboursement crédité une seule fois</td><td class="ok">Réussi</td></tr>
+<tr><td>Versements</td><td class="num">3</td><td>Espèces et carte compensées (+ 6 TND) ; course réglée une seule fois ; jour calculé à l'heure de Tunis</td><td class="ok">Réussi</td></tr>
+<tr><td>Pilotage, droits</td><td class="num">3</td><td>Compteurs et montants exacts ; commission et versements invisibles pour l'opérateur</td><td class="ok">Réussi</td></tr>
+</table></div>
+<h3>Couverture du code</h3>
+<p>Les tests exécutent 1 077 des 1 224 instructions Python, soit 88 % ({{fig:coverage}}). Les fichiers les moins couverts
+contiennent surtout des boutons qui ouvrent une liste, sans règle de gestion.</p>
+<figure data-key="coverage"><img src="img/fig_coverage.svg" style="width:94%"><figcaption>Couverture du code par les tests</figcaption></figure>
+
+<h2>Performances</h2>
+<h3>Temps de réponse</h3>
+<p>Nous avons mesuré le temps de réponse du serveur, vu par le client, sur une base de 1 323 courses. Chaque action a
+été répétée de 24 à 30 fois ({{fig:perf}}). Une réponse sous 100 ms est perçue comme instantanée [[nielsen]] : les six
+actions courantes respectent ce seuil.</p>
+<figure data-key="perf"><img src="img/fig_perf.svg" style="width:100%"><figcaption>Temps de réponse des actions courantes (mesures)</figcaption></figure>
+<p>Le reçu PDF est plus lent : 2,1 secondes en médiane sur cinq essais, car Odoo lance un programme externe pour
+convertir la page en PDF. Cette attente reste acceptable pour un document imprimé une fois par course. Ces durées
+n'incluent pas l'affichage dans le navigateur.</p>
+<h3>Montée en charge</h3>
+<p>Nous avons simulé de 1 à 40 utilisateurs, chacun faisant une action par seconde, soit bien plus qu'un opérateur
+réel. La médiane reste sous 40 ms et aucune erreur n'est apparue ({{fig:load}}). Le 95<sup>e</sup> centile (la limite sous
+laquelle se trouvent 95 % des réponses) monte à environ 150 ms à partir de 30 utilisateurs.</p>
+<figure data-key="load"><img src="img/fig_load.svg" style="width:100%"><figcaption>Temps de réponse selon le nombre d'utilisateurs (mesures, huit secondes par palier)</figcaption></figure>
+<p>Un essai plus dur a envoyé 120 requêtes sans aucune pause depuis dix utilisateurs : le serveur a tout traité en
+7,9 secondes, sans erreur, avec une médiane de 187 ms et un 95<sup>e</sup> centile de 1,6 seconde.</p>
+
+<h2>Analyse des données de démonstration</h2>
+<p>Cette section vérifie que la plateforme donne à l'exploitant une lecture utile de son activité. Les chiffres
+viennent de données <b>fictives</b> : ils dépendent des réglages de notre script et ne décrivent pas le marché
+tunisien.</p>
+<div class="tbl" data-cap="Activité sur douze mois, par catégorie et par paiement (données fictives)" data-key="activite">
+<table>
+<tr><th>Répartition</th><th class="num">Courses terminées</th><th class="num">Part des courses</th><th class="num">CA (TND)</th><th class="num">Prix moyen (TND)</th></tr>
+<tr><td>Eco</td><td class="num">743</td><td class="num">62,5 %</td><td class="num">9 281</td><td class="num">12,49</td></tr>
+<tr><td>Confort</td><td class="num">362</td><td class="num">30,4 %</td><td class="num">6 520</td><td class="num">18,01</td></tr>
+<tr><td>Van</td><td class="num">84</td><td class="num">7,1 %</td><td class="num">2 040</td><td class="num">24,28</td></tr>
+<tr><td><b>Total</b></td><td class="num"><b>1 189</b></td><td class="num"><b>100 %</b></td><td class="num"><b>17 841</b></td><td class="num"><b>15,00</b></td></tr>
+<tr><td>Dont espèces</td><td class="num">661</td><td class="num">55,6 %</td><td class="num">9 849</td><td class="num">14,90</td></tr>
+<tr><td>Dont carte</td><td class="num">381</td><td class="num">32,0 %</td><td class="num">5 829</td><td class="num">15,30</td></tr>
+<tr><td>Dont portefeuille</td><td class="num">147</td><td class="num">12,4 %</td><td class="num">2 163</td><td class="num">14,71</td></tr>
+</table></div>
+<figure data-key="months"><img src="img/fig_months.svg" style="width:100%"><figcaption>Chiffre d'affaires mensuel (données fictives ; * décembre arrêté au 25)</figcaption></figure>
+<figure data-key="hours"><img src="img/fig_hours.svg" style="width:100%"><figcaption>Courses par heure de départ (données fictives ; heures de pointe en bleu foncé)</figcaption></figure>
+<p>L'exploitant peut en tirer des décisions concrètes :</p>
+<ul>
+<li><b>planning :</b> les quatre heures de pointe (7 h, 8 h, 17 h et 18 h) concentrent 34 % des courses ({{fig:hours}}) ; c'est là qu'il faut le plus de chauffeurs en ligne ;</li>
+<li><b>annulations :</b> 103 courses ont été annulées, soit 8 % des courses closes ; 37 d'entre elles viennent d'une attente trop longue ou d'un manque de chauffeur, donc d'une cause que la société peut corriger ;</li>
+<li><b>encaissement :</b> plus de la moitié du chiffre d'affaires est payée en espèces, d'où l'intérêt de compenser les commissions dans les versements ;</li>
+<li><b>revenu de la plateforme :</b> la commission totale atteint 3 625 TND, soit 20 % du chiffre d'affaires.</li>
+</ul>
+
+<h2>Estimation du gain</h2>
+<h3>Hypothèses</h3>
+<p>Nous n'avons pas chronométré une vraie centrale. Le calcul repose sur quatre hypothèses, à remplacer par des
+mesures chez un exploitant ({{tab:hypo}}).</p>
+<div class="tbl" data-cap="Hypothèses de l'estimation" data-key="hypo">
+<table>
+<tr><th>Hypothèse</th><th class="num" style="width:22%">Valeur</th><th style="width:44%">Ce qu'elle comprend</th></tr>
+<tr><td>Temps par course, à la main</td><td class="num">6 min</td><td>Noter, chercher un chauffeur, calculer le prix, reporter dans le tableur, faire les comptes</td></tr>
+<tr><td>Temps par course, avec le module</td><td class="num">1,5 min</td><td>Créer la course, un clic pour le chauffeur, un clic pour terminer</td></tr>
+<tr><td>Jours d'activité par mois</td><td class="num">26</td><td>Six jours par semaine</td></tr>
+<tr><td>Coût d'une heure d'opérateur</td><td class="num">8 TND</td><td>Salaire et charges</td></tr>
+</table></div>
+<h3>Résultat</h3>
+<div class="tbl" data-cap="Gain estimé selon l'activité" data-key="gain">
+<table>
+<tr><th>Activité</th><th class="num">À la main</th><th class="num">Avec le module</th><th class="num">Temps gagné par mois</th><th class="num">Gain par mois</th><th class="num">Gain par an</th></tr>
+<tr><td>20 courses / jour</td><td class="num">2 h 00 / jour</td><td class="num">0 h 30 / jour</td><td class="num">39 h</td><td class="num">312 TND</td><td class="num">3 744 TND</td></tr>
+<tr><td>50 courses / jour</td><td class="num">5 h 00 / jour</td><td class="num">1 h 15 / jour</td><td class="num">97,5 h</td><td class="num">780 TND</td><td class="num">9 360 TND</td></tr>
+<tr><td>100 courses / jour</td><td class="num">10 h 00 / jour</td><td class="num">2 h 30 / jour</td><td class="num">195 h</td><td class="num">1 560 TND</td><td class="num">18 720 TND</td></tr>
+</table></div>
+<figure data-key="gain"><img src="img/fig_gain.svg" style="width:94%"><figcaption>Temps de travail mensuel selon l'activité (estimation)</figcaption></figure>
+<div class="result">Avec ces hypothèses, le module divise par quatre le temps de saisie et de suivi. Une société qui fait 50
+courses par jour gagnerait environ 97 heures par mois. La licence est gratuite ; l'hébergement et la formation ne
+sont pas comptés.</div>
+
+<h2>Synthèse des besoins non fonctionnels</h2>
+<div class="tbl" data-cap="Synthèse des besoins non fonctionnels" data-key="synth">
+<table>
+<tr><th style="width:15%">Exigence</th><th style="width:27%">Cible</th><th style="width:43%">Résultat</th><th>Statut</th></tr>
+<tr><td>Rapidité</td><td>&lt; 100 ms pour les actions courantes</td><td>21 à 66 ms en médiane ; PDF : 2,1 s</td><td class="ok">Atteint</td></tr>
+<tr><td>Charge</td><td>40 utilisateurs sans erreur</td><td>0 erreur ; médiane de 35 ms, 95 % sous 139 ms</td><td class="ok">Atteint</td></tr>
+<tr><td>Fiabilité</td><td>Tests réussis, 80 % du code exécuté</td><td>48 tests sur 48 ; 88 %</td><td class="ok">Atteint</td></tr>
+<tr><td>Intégrité</td><td>Course payée non modifiable</td><td>Champs figés ; 17 prix sur 17 conservés à la mise à jour</td><td class="ok">Atteint</td></tr>
+<tr><td>Sécurité</td><td>Rôles et données sensibles protégées</td><td>Deux rôles testés ; mot de passe par défaut à changer et HTTPS à ajouter en production</td><td class="part">Partiel</td></tr>
+<tr><td>Ergonomie</td><td>Français, affectation en un clic</td><td>Fait ; aucun essai avec de vrais opérateurs</td><td class="part">Partiel</td></tr>
+<tr><td>Traçabilité</td><td>Historique des changements</td><td>Sept modèles suivis : course, client, chauffeur, véhicule, réclamation, entretien, versement</td><td class="ok">Atteint</td></tr>
+<tr><td>Portabilité</td><td>Démarrage en une commande</td><td><code>docker compose up -d</code> après l'installation</td><td class="ok">Atteint</td></tr>
+<tr><td>Disponibilité</td><td>Données conservées et sauvegardées</td><td>Volumes persistants ; sauvegarde manuelle seulement</td><td class="part">Partiel</td></tr>
+<tr><td>Maintenabilité</td><td>Évolution sans perte de données</td><td>Un fichier par métier ; script de migration testé</td><td class="ok">Atteint</td></tr>
+</table></div>
+
+<h2>Limites</h2>
+<ul>
+<li><b>Proximité approchée :</b> l'algorithme distingue seulement « même zone » et « autre zone ». Si aucun chauffeur n'est dans la zone de départ, il ne préfère pas la zone voisine à une zone éloignée.</li>
+<li><b>Distance estimée :</b> le calcul entre centres de zones ignore les rues, les embouteillages et l'adresse exacte.</li>
+<li><b>Saisie par l'opérateur :</b> le client et le chauffeur n'ont pas d'application ; l'avancement de la course est enregistré au téléphone.</li>
+<li><b>Paiement enregistré, non encaissé :</b> le module note le mode de paiement, mais il n'est relié à aucune banque et ne crée pas de facture comptable.</li>
+<li><b>Mesures sur un seul poste :</b> le serveur et le client de test tournaient sur le même ordinateur, avec des paliers courts de huit secondes.</li>
+<li><b>Gain non mesuré :</b> le temps gagné est une estimation ; il reste à le chronométrer chez un exploitant.</li>
+</ul>
+
+<h2>Conclusion</h2>
+<p>Les 48 tests confirment que les règles de gestion sont appliquées, et les mesures montrent que l'application répond
+en moins de 100 ms pour les actions courantes, jusqu'à 40 utilisateurs en médiane. Sept exigences non
+fonctionnelles sur dix sont atteintes. Les trois autres (sécurité, ergonomie et disponibilité) sont partielles et
+demandent un passage en conditions réelles.</p>
